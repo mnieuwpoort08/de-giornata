@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>De Giornata</title>
+<meta name="description" content="Elke dag een schilderij en een korte les over macht, renaissance, filosofie, wereldrijken en kunst.">
+<meta name="theme-color" content="#1f3d31">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icoon-192.png">
+<link rel="apple-touch-icon" href="icoon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&amp;family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="overslaan" href="#inhoud" id="overslaan">Naar de inhoud</a>
+<header class="kop">
+  <a class="merk" href="#vandaag">De Giornata</a>
+  <nav class="nav" aria-label="Hoofdmenu">
+    <a href="#vandaag">Vandaag</a>
+    <a href="#museum">Museum</a>
+    <a href="#bibliotheek">Bibliotheek</a>
+    <a href="#raadkamer">Raadkamer</a>
+    <a href="#avondkamer">Avondkamer</a>
+  </nav>
+  <span class="status" id="status"></span>
+</header>
+<main id="inhoud" tabindex="-1"></main>
+<div class="sr" id="melding" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">De Giornata heeft JavaScript nodig om te werken.</p></noscript>
+<script src="lessen.js"></script>
+<script src="extra.js"></script>
+<script src="les-21-30.js"></script>
+<script src="les-31-40.js"></script>
+<script src="les-41-50.js"></script>
+<script src="les-51-60.js"></script>
+<script src="buiten.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

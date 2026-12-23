@@ -1,0 +1,37 @@
+# De Giornata
+
+Een privémuseum waarin je elke dag een klein beetje wijzer wordt. 60 korte lessen over macht, renaissance, filosofie, wereldrijken, *De heerser* van Machiavelli en kunst, elk met een eigen schilderij.
+
+Er zijn twee versies. Ze gebruiken dezelfde lessen en schilderijen uit de map `docs`.
+
+## 1. Op je eigen computer (localhost)
+
+Je hebt alleen [Node.js](https://nodejs.org) 18 of nieuwer nodig. Er hoeft niets geïnstalleerd te worden.
+
+```
+npm start
+```
+
+Open daarna http://localhost:4321.
+
+**Raadkamer aanzetten (mag, hoeft niet):** kopieer `localhost/.env.voorbeeld` naar `localhost/.env` en vul je eigen Anthropic API-sleutel in. Elke vraag kost dan een klein bedrag. De sleutel blijft op je computer en komt niet op GitHub.
+
+## 2. In de browser op je telefoon
+
+De map `docs` is een gewone website, klaar voor GitHub Pages:
+
+1. Ga in deze repository naar **Settings > Pages**.
+2. Kies bij Source **Deploy from a branch**, dan `main` en `/docs`, en klik op **Save**.
+3. Na een paar minuten staat de app op `https://<jouw-naam>.github.io/de-giornata/`.
+
+Let op: met een gratis GitHub-account moet de repository daarvoor openbaar zijn, en iedereen met de link kan de site openen. Je voortgang en notities staan alleen in je eigen browser.
+
+Zet de app op je beginscherm via het deelmenu (iPhone) of het browsermenu (Android).
+
+In deze versie antwoordt de raadkamer niet zelf. Je kopieert je vraag en plakt die in Claude.
+
+## Goed om te weten
+
+- Voortgang wordt per browser bewaard. Je telefoon, je computer en de versie in Claude delen die niet met elkaar.
+- Voorlezen gebruikt de stem van je apparaat. Een Nederlandse stem klinkt het best.
+- De stemmen in de raadkamer zijn verzonnen, geen echte citaten.

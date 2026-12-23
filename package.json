@@ -1,0 +1,1 @@
+{ "name": "de-giornata", "version": "1.0.0", "private": true, "description": "Een privémuseum waarin je elke dag een klein beetje wijzer wordt.", "scripts": { "start": "node localhost/start.js" }, "engines": { "node": ">=18" } }
