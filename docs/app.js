@@ -878,7 +878,7 @@ const HOUT = { noten: 'beeld penseel zilver isabella leeuw loggia studeer uur gr
 const houtVan = img => Object.keys(HOUT).find(k => HOUT[k].split(' ').includes(img)) || 'goud';
 const WAND = { M: '#6b383b', R: '#8d9d9d', F: '#3d5549', W: '#705a33', H: '#2f3748', K: '#85594a' };
 let wandelCode = null, wandelStand = null, wandelNaar = 0;
-const laadWandeling = () => wandelCode || (wandelCode = new Promise((ok, nee) => { const s = h('script', { src: 'wandeling.js', onload: () => window.WANDELING ? ok(window.WANDELING) : nee(), onerror: nee }); document.head.append(s); }).catch(e => { wandelCode = null; throw e; }));
+const laadWandeling = () => wandelCode || (wandelCode = new Promise((ok, nee) => { const s = h('script', { src: 'wandeling.js?v=2', onload: () => window.WANDELING ? ok(window.WANDELING) : nee(), onerror: nee }); document.head.append(s); }).catch(e => { wandelCode = null; throw e; }));
 const ONTHULD = 'giornata-onthuld';
 const leesOnthuld = () => { try { const a = JSON.parse(localStorage.getItem(ONTHULD)); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } };
 const wandelLink = o => '#wandeling' + (o ? '-' + ZALEN[o][1] : '');
