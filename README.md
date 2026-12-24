@@ -1,6 +1,6 @@
 # De Giornata
 
-Een privémuseum waarin je elke dag een klein beetje wijzer wordt. 60 korte lessen over macht, renaissance, filosofie, wereldrijken, *De heerser* van Machiavelli en kunst, elk met een eigen schilderij.
+Een privémuseum waarin je elke dag een klein beetje wijzer wordt. 60 korte lessen over macht, renaissance, filosofie, wereldrijken, *De heerser* van Machiavelli en kunst, elk met een eigen schilderij. Je loopt in 3D door je museum en bij elk nieuw werk valt het doek.
 
 Er zijn twee versies. Ze gebruiken dezelfde lessen en schilderijen uit de map `docs`.
 
@@ -32,6 +32,7 @@ In deze versie antwoordt de raadkamer niet zelf. Je kopieert je vraag en plakt d
 
 ## Goed om te weten
 
-- Voortgang wordt per browser bewaard. Je telefoon, je computer en de versie in Claude delen die niet met elkaar.
+- Voortgang wordt per browser bewaard. Met de code onderaan de pagina Museum neem je hem mee naar een ander apparaat.
 - Voorlezen gebruikt de stem van je apparaat. Een Nederlandse stem klinkt het best.
 - De stemmen in de raadkamer zijn verzonnen, geen echte citaten.
+- De wandeling gebruikt [three.js](https://threejs.org) (MIT-licentie). De bron staat in `bron/wandeling.src.js`; bouwen kan met `npx esbuild bron/wandeling.src.js --bundle --minify --format=iife --global-name=WANDELING --outfile=docs/wandeling.js` na `npm i three esbuild`.
