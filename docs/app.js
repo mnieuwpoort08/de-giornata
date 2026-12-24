@@ -12,7 +12,9 @@ const ZALEN = {
   F: ['Filosofie', 'filosofie', 'Oude vragen voor gewone dagen.'],
   W: ['Wereldrijken', 'wereldrijken', 'Hoe rijken opkomen, standhouden en vallen.'],
   H: ['De heerser', 'heerser', 'Machiavelli’s kleine boek, hoofdstuk voor hoofdstuk.'],
-  K: ['Kunst', 'kunst', 'Leren kijken naar wat een ander heeft gemaakt.'] };
+  K: ['Kunst', 'kunst', 'Leren kijken naar wat een ander heeft gemaakt.'],
+  D: ['Grote denkers', 'denkers', 'Stromingen die de wereld anders lieten kijken, van Epicurus tot Arendt.'],
+  V: ['Opkomst en val', 'opkomst', 'Van Ramses tot de Muur: hoe groot, en hoe voorbij.'] };
 const ORDE = Object.keys(ZALEN);
 const heel = l => !!(l && l.t && ZALEN[l.o] && Array.isArray(l.v) && l.c && l.c.q);
 const alleNrs = Array.from(LES, (l, i) => heel(l) ? i + 1 : 0).filter(Boolean);
@@ -21,7 +23,7 @@ const zaalNaam = o => ZALEN[o][0];
 const inZaal = o => alleNrs.filter(n => LES[n - 1].o === o);
 // Rang naar gedane daden: groeit mee met de omvang van de collectie.
 const RANGEN = [[0, 0, 'Leerling'], [3, 5, 'Hoveling'], [7, 15, 'Raadsheer'], [12, 30, 'Gezant'], [17, 50, 'Meester']].map(([a, b, naam], i) =>
-  [N <= 20 ? Math.max(i, Math.round(a * N / 20)) : N <= 60 ? Math.round(a + (b - a) * (N - 20) / 40) : Math.round(b * N / 60), naam]);
+  [N <= 20 ? Math.max(i, Math.round(a * N / 20)) : N <= 60 ? Math.round(a + (b - a) * (N - 20) / 40) : b, naam]);
 const VRAGEN = ['Welke slechte gewoonte pakte je vandaag aan?', 'Welke verleiding hield je tegen?', 'Waarin ben je beter geworden?'];
 const STEMMEN = [
   ['Machiavelli', 'machiavelli', 'machiavelli', '50% 30%'], ['Seneca', 'seneca', 'seneca', '50% 30%'], ['Marcus Aurelius', 'marcus', 'marcus', '65% 60%'],
@@ -221,7 +223,15 @@ const daden = () => alleNrs.filter(n => val('voortgang', 'daad-' + n)).length;
 const rang = () => RANGEN.filter(r => daden() >= r[0]).pop()[1];
 const isBewaard = n => !!val('voortgang', 'bewaard-' + n);
 // Het werk dat nu aan de beurt is: zelf gekozen, of anders het eerste dat nog ontbreekt.
-const volgende = () => { const g = val('voortgang', 'volgt'); return g && alleNrs.includes(g) && !isKlaar(g) ? g : alleNrs.find(n => !isKlaar(n)) || 0; };
+const volgende = () => { const g = val('voortgang', 'volgt'); return g && alleNrs.includes(g) && !isKlaar(g) ? g : REEKS.find(n => !isKlaar(n)) || 0; };
+// De nieuwere zalen lopen vanaf het begin mee, zodat denkers en rijken elkaar afwisselen.
+const REEKS = (() => {
+  const a = alleNrs.filter(n => n <= 60), v = inZaal('V'), d = inZaal('D'), b = [], uit = [];
+  while (v.length || d.length) b.push(...v.splice(0, 1), ...d.splice(0, 1));
+  for (let i = 0; a.length || b.length; i++) uit.push(...(((i % 5) % 2 && b.length) || !a.length ? b : a).splice(0, 1));
+  if (uit.includes(100)) uit.push(...uit.splice(uit.indexOf(100), 1));      // de Muur sluit het museum af
+  return uit;
+})();
 const laatste = () => gedaan().sort((a, b) => klaarOp(b).localeCompare(klaarOp(a)) || (val('voortgang', 'laatst') === b) - (val('voortgang', 'laatst') === a) || b - a)[0] || 0;
 
 /* ---------- Licht: volgt de klok van de bezoeker, heel zacht ---------- */
@@ -372,9 +382,15 @@ function taal(l) {
   const w = l.c.w || '';
   if (/[\u0370-\u03ff\u1f00-\u1fff]/.test(l.c.or)) return 'grc';
   if (/Heraclitus|Herakleitos/.test(w)) return 'grc-Latn';
-  if (/Roberts/.test(w)) return 'en';
+  if (/Pali-overlevering/.test(w)) return 'pi-Latn';
+  if (/Roberts|Hobbes|Hume|Gandhi|Shelley|Arendt|John Stuart Mill|John Locke/.test(w)) return 'en';
+  if (/Augustinus|Thomas van Aquino|Spinoza|Livius/.test(w)) return 'la';
+  if (/Rousseau|Beauvoir|Sartre|Camus|Lodewijk XIV|Code civil/.test(w)) return 'fr';
+  if (/Karl Marx|Schopenhauer|Schabowski/.test(w)) return 'de';
   if (/Rembrandt/.test(w)) return 'nl';
-  if (/Cervantes/.test(w)) return 'es';
+  if (/Cervantes|Bernal Díaz/.test(w)) return 'es';
+  if (/Jia Yi/.test(w)) return 'zh-Hant';
+  if (/Muhibbi/.test(w)) return 'tr';
   if (/Bacon/.test(w)) return 'la';
   if (/Voltaire/.test(w)) return 'fr';
   if (/Seneca|Pico|Isabella|Augustus|Tacitus|Suetonius|Vergilius|Cicero|Erasmus/.test(w)) return 'la';
@@ -553,7 +569,7 @@ function toonMuseum() {
   if ('IntersectionObserver' in window) { const io = new IntersectionObserver(e => { if (e.some(q => q.isIntersecting)) { io.disconnect(); teken(); } }, { rootMargin: '400px' }); io.observe(c); opruimen.push(() => io.disconnect()); } else teken();
   main.append(h('div.blad.breed', null,
     h('div.plankop', null, kop('Jouw museum'), h('p', null, tel ? 'Je hebt ' + tel + ' van de ' + N + ' werken verzameld.' : 'De zalen zijn nog leeg. Je eerste werk staat klaar.')),
-    N > 0 && h('a.binnen', { href: wandelLink() }, h('img', { src: 'img/wandeling.jpg', width: 1600, height: 900, alt: '' }), h('span.binnentekst', null, h('b', null, 'Loop door je museum'), h('span', null, 'Wandel door de zes zalen en bekijk je werken van dichtbij.'))),
+    N > 0 && h('a.binnen', { href: wandelLink() }, h('img', { src: 'img/wandeling.jpg', width: 1600, height: 900, alt: '' }), h('span.binnentekst', null, h('b', null, 'Loop door je museum'), h('span', null, 'Wandel door de zalen en bekijk je werken van dichtbij.'))),
     h('nav.plan', { 'aria-label': 'Plattegrond' }, ORDE.slice(0, 3).map(vertrek),
       h('a.vertrek.gangvak', { href: '#tijdlijn', class: 'p-gang' }, h('b', null, 'De lange gang'), h('span', null, 'Alle werken op jaar')), ORDE.slice(3).map(vertrek),
       kamer('Raadkamer', 'raadkamer'), kamer('Bibliotheek', 'bibliotheek'), kamer('Avondkamer', 'avondkamer')),
@@ -874,11 +890,11 @@ function toonAvondkamer() {
 }
 
 /* ---------- 9. De wandeling: door het museum lopen ---------- */
-const HOUT = { noten: 'beeld penseel zilver isabella leeuw loggia studeer uur grot dokter masker vleiers bagdad lagune perspectief drukpers pigment vlakken', zwart: 'rad ladder vuur david storm lier vloot wegen aquaduct steppe muren specerij rivier stilleven bamboe kachel haven berg' };
+const HOUT = { noten: 'beeld penseel zilver isabella leeuw loggia studeer uur grot dokter masker vleiers bagdad lagune perspectief drukpers pigment vlakken tuin waterval peren reus biljart leeszaal cafe ramses zuil cleopatra goud tulpen lauwer muur', zwart: 'rad ladder vuur david storm lier vloot wegen aquaduct steppe muren specerij rivier stilleven bamboe kachel haven berg ton vijgenboom zweven lens eik stekels rots nineve olifanten wastafeltje tenochtitlan zon sneeuw' };
 const houtVan = img => Object.keys(HOUT).find(k => HOUT[k].split(' ').includes(img)) || 'goud';
-const WAND = { M: '#6b383b', R: '#8d9d9d', F: '#3d5549', W: '#705a33', H: '#2f3748', K: '#85594a' };
+const WAND = { M: '#6b383b', R: '#8d9d9d', F: '#3d5549', W: '#705a33', H: '#2f3748', K: '#85594a', D: '#573a50', V: '#2b565d' };
 let wandelCode = null, wandelStand = null, wandelNaar = 0;
-const laadWandeling = () => wandelCode || (wandelCode = new Promise((ok, nee) => { const s = h('script', { src: 'wandeling.js?v=2', onload: () => window.WANDELING ? ok(window.WANDELING) : nee(), onerror: nee }); document.head.append(s); }).catch(e => { wandelCode = null; throw e; }));
+const laadWandeling = () => wandelCode || (wandelCode = new Promise((ok, nee) => { const s = h('script', { src: 'wandeling.js?v=3', onload: () => window.WANDELING ? ok(window.WANDELING) : nee(), onerror: nee }); document.head.append(s); }).catch(e => { wandelCode = null; throw e; }));
 const ONTHULD = 'giornata-onthuld';
 const leesOnthuld = () => { try { const a = JSON.parse(localStorage.getItem(ONTHULD)); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } };
 const wandelLink = o => '#wandeling' + (o ? '-' + ZALEN[o][1] : '');

@@ -183,9 +183,9 @@ L[59]={ t:'De laatste lamp', o:'K', img:'galerie', w:'Florence, 1737, en vandaag
      'Zij sluit met hem een familieverdrag. De kunstschatten van bijna drie eeuwen Medici gaan naar de staat, op één voorwaarde: niets mag Florence verlaten. Mede daarom hangt Botticelli nog in de Uffizi.',
      'Smaak is minder trouw. Vermeers Meisje met de parel ging in 1881 in Den Haag weg voor ongeveer twee gulden. Nu reist de wereld ervoor naar het Mauritshuis. En niet elk museumstuk kwam eerlijk binnen. Ook dat hoort bij wat blijft.',
      'Kijk nog eens om. Zaal voor zaal leerde je iets anders. Macht vroeg om moed, de renaissance om oefening, de filosofie om een vraag. De wereldrijken lieten zien wie de prijs betaalde, De heerser waar slimheid een grens nodig heeft. De kunst leerde je stilstaan.',
-     'De rijken zijn weg. Wat bleef, bleef vaak omdat iemand het bewaarde en doorgaf. Die iemand ben jij nu ook. Dank je dat je alle zalen hebt doorgelopen. De lamp mag aanblijven.'],
+     'De rijken zijn weg. Wat bleef, bleef vaak omdat iemand het bewaarde en doorgaf. Die iemand ben jij nu ook. Dank je dat je zo ver meeliep. De lamp mag aanblijven.'],
   c:{q:'Wat je van je vaderen hebt geërfd, verwerf het, om het te bezitten.', or:'Was du ererbt von deinen Vätern hast, / Erwirb es, um es zu besitzen.', w:'Goethe, Faust, deel 1, scène Nacht', za:'Bij een erfenis, een jubileum of een afscheid. Zeg erbij dat het ook geldt voor wat je van moeders en leraren kreeg.', vr:'Wat heb jij gekregen dat je wilt doorgeven?'},
-  k:{v:'Je hebt zestig werken gezien. Wat doe je met wat je meeneemt?', o:[['Ik geef het door','Anna Maria Luisa’s keuze. Begin klein: één verhaal, aan één iemand, op het goede moment.'],['Ik loop de zalen nog eens rond','Heerlijk. De schilderijen zijn dezelfde, jij niet meer. Let op wat je nu ineens ziet.'],['Ik begin mijn eigen zaal','Verzamel wat jou raakt: een boek, een kaart, een zin. Schrijf erbij waarom. Dat is je eerste catalogus.']]},
+  k:{v:'Je hebt al deze werken gezien. Wat doe je met wat je meeneemt?', o:[['Ik geef het door','Anna Maria Luisa’s keuze. Begin klein: één verhaal, aan één iemand, op het goede moment.'],['Ik loop de zalen nog eens rond','Heerlijk. De schilderijen zijn dezelfde, jij niet meer. Let op wat je nu ineens ziet.'],['Ik begin mijn eigen zaal','Verzamel wat jou raakt: een boek, een kaart, een zin. Schrijf erbij waarom. Dat is je eerste catalogus.']]},
   h:['Eindig als een goede gastheer','Bedank, noem één ding dat je bijblijft, en laat het licht aan voor wie na je komt.'],
   d:'Loop terug naar het schilderij in deze app dat je het meest bijbleef. Kijk er drie minuten naar en let op één detail dat je eerder miste. Vertel vandaag iemand waarom je dit werk koos.',
   b:['Wikipedia over Anna Maria Luisa de’ Medici','https://en.wikipedia.org/wiki/Anna_Maria_Luisa'] };
@@ -195,5 +195,5 @@ E[60]={ jaar:1737, jaarTekst:'1737', plaats:'Florence',
   verband:[[1,'Lorenzo redde in les 1 de stad door zelf te gaan; zijn verre verwante redde haar schoonheid door alles te laten blijven.'],[41,'Op het schilderij bij les 41 staat een bezoeker met de rug naar ons toe; nu ben jij die bezoeker geworden.']],
   kern:'Wat blijft, blijft vaak omdat iemand het bewaart en doorgeeft.',
   gesprek:[['Een vriendin','En, ken je nu alles uit je hoofd?'],['Jij','Nee. Goethe schreef dat je wat je erft nog moet verwerven, dus ik ben net begonnen.'],['Een vriendin','Waar begin je dan?'],['Jij','Bij jou. Welk schilderij zal ik je laten zien?']],
-  vraag:'Wat uit deze zestig lessen heb je al doorgegeven, en aan wie wil je het volgende geven?' };
+  vraag:'Wat uit al deze lessen heb je al doorgegeven, en aan wie wil je het volgende geven?' };
 })();

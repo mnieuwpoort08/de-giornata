@@ -1,6 +1,6 @@
 # De Giornata
 
-Een privémuseum waarin je elke dag een klein beetje wijzer wordt. 60 korte lessen over macht, renaissance, filosofie, wereldrijken, *De heerser* van Machiavelli en kunst, elk met een eigen schilderij. Je loopt in 3D door je museum en bij elk nieuw werk valt het doek.
+Een privémuseum waarin je elke dag een klein beetje wijzer wordt. 100 korte lessen over macht, renaissance, filosofie, grote denkers, wereldrijken van Ramses tot de Berlijnse Muur, *De heerser* van Machiavelli en kunst, elk met een eigen schilderij. Je loopt in 3D door je museum en bij elk nieuw werk valt het doek.
 
 Er zijn twee versies. Ze gebruiken dezelfde lessen en schilderijen uit de map `docs`.
 

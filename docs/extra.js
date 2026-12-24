@@ -245,13 +245,14 @@ window.EXTRA[20] = {
 
 // van telt mee, tot is het begin van het volgende tijdvak. Negatief = voor Christus.
 window.TIJDVAKKEN = [
-  {van:-600, tot:-323, naam:'Perzen en Grieken', zin:'Koningen veroveren de wereld, terwijl denkers vragen hoe je goed leeft en regeert.'},
+  {van:-1400, tot:-600, naam:'De eerste rijken', zin:'Koningen bouwen voor de eeuwigheid; hun steden verdwijnen onder zand en as.'},
+  {van:-600, tot:-323, naam:'Perzië, Athene en het oosten', zin:'Koningen veroveren de wereld, terwijl denkers vragen hoe je goed leeft en regeert.'},
   {van:-323, tot:-27, naam:'Na Alexander', zin:'Eén rijk valt uiteen, de Stoa begint, en Rome groeit van stad tot wereldmacht.'},
   {van:-27, tot:476, naam:'Het Romeinse keizerrijk', zin:'Eén man heerst over velen; keizers, slaven en filosofen zoeken vrijheid van binnen.'},
   {van:476, tot:1000, naam:'Constantinopel en Bagdad', zin:'In het westen valt Rome weg; in het oosten bloeien keizerlijke pracht en geleerdheid.'},
   {van:1000, tot:1400, naam:'Steppe en zeestad', zin:'Mongoolse ruiters verwoesten en verbinden, terwijl Venetië rijk wordt van de handel.'},
   {van:1400, tot:1530, naam:'De renaissance', zin:'Kunstenaars en denkers herlezen de oudheid; vorsten en republieken vechten om Italië.'},
   {van:1530, tot:1700, naam:'Zilver, zee en twijfel', zin:'Europa verrijkt zich over zee, ook met slavernij, en leert thuis aan zekerheden twijfelen.'},
-  {van:1700, tot:1850, naam:'De verlichting', zin:'Mensen durven zelf te denken en vragen macht om een reden.'},
-  {van:1850, tot:2000, naam:'De moderne tijd', zin:'Oude zekerheden breken; schilders vangen het licht en laten daarna zelfs het ding los.'}
+  {van:1700, tot:1850, naam:'De verlichting', zin:'Mensen durven zelf te denken, vragen macht om een reden en maken revolutie.'},
+  {van:1850, tot:2000, naam:'De moderne tijd', zin:'Oude zekerheden breken en rijken vallen; schilders vangen het licht en laten daarna zelfs het ding los.'}
 ];
