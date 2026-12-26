@@ -179,7 +179,7 @@ E[59]={ jaar:1882, jaarTekst:'1882', plaats:'Sils-Maria en Genua',
 
 L[59]={ t:'De laatste lamp', o:'K', img:'galerie', w:'Florence, 1737, en vandaag',
   kort:'De laatste van de Medici heeft geen erfgenaam. Zij kiest er een: de stad zelf.',
-  v:['In les 1 voer een Medici naar zijn vijand. Nu is het 1737 en sterft de laatste groothertog van die familie. Zijn zus, Anna Maria Luisa, blijft over. Zij heeft geen kinderen. Toscane gaat naar Frans van Lotharingen, een vreemde vorst.',
+  v:['Eerder voer een Medici naar zijn vijand. Nu is het 1737 en sterft de laatste groothertog van die familie. Zijn zus, Anna Maria Luisa, blijft over. Zij heeft geen kinderen. Toscane gaat naar Frans van Lotharingen, een vreemde vorst.',
      'Zij sluit met hem een familieverdrag. De kunstschatten van bijna drie eeuwen Medici gaan naar de staat, op één voorwaarde: niets mag Florence verlaten. Mede daarom hangt Botticelli nog in de Uffizi.',
      'Smaak is minder trouw. Vermeers Meisje met de parel ging in 1881 in Den Haag weg voor ongeveer twee gulden. Nu reist de wereld ervoor naar het Mauritshuis. En niet elk museumstuk kwam eerlijk binnen. Ook dat hoort bij wat blijft.',
      'Kijk nog eens om. Zaal voor zaal leerde je iets anders. Macht vroeg om moed, de renaissance om oefening, de filosofie om een vraag. De wereldrijken lieten zien wie de prijs betaalde, De heerser waar slimheid een grens nodig heeft. De kunst leerde je stilstaan.',

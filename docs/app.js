@@ -222,16 +222,20 @@ const gedaan = () => alleNrs.filter(isKlaar);
 const daden = () => alleNrs.filter(n => val('voortgang', 'daad-' + n)).length;
 const rang = () => RANGEN.filter(r => daden() >= r[0]).pop()[1];
 const isBewaard = n => !!val('voortgang', 'bewaard-' + n);
-// Het werk dat nu aan de beurt is: zelf gekozen, of anders het eerste dat nog ontbreekt.
-const volgende = () => { const g = val('voortgang', 'volgt'); return g && alleNrs.includes(g) && !isKlaar(g) ? g : REEKS.find(n => !isKlaar(n)) || 0; };
-// De nieuwere zalen lopen vanaf het begin mee, zodat denkers en rijken elkaar afwisselen.
-const REEKS = (() => {
-  const a = alleNrs.filter(n => n <= 60), v = inZaal('V'), d = inZaal('D'), b = [], uit = [];
-  while (v.length || d.length) b.push(...v.splice(0, 1), ...d.splice(0, 1));
-  for (let i = 0; a.length || b.length; i++) uit.push(...(((i % 5) % 2 && b.length) || !a.length ? b : a).splice(0, 1));
-  if (uit.includes(100)) uit.push(...uit.splice(uit.indexOf(100), 1));      // de Muur sluit het museum af
-  return uit;
+// De verhaallijn bepaalt wat er aan de beurt is. Alleen wie zelf een werk kiest, wijkt er één keer van af.
+const VERHAAL = (() => {
+  const h = (window.VERHAAL || []).map(q => ({ t: q.t, z: q.z, w: q.w.filter(x => alleNrs.includes(x[0])) })).filter(q => q.w.length), er = new Set(h.flatMap(q => q.w.map(x => x[0]))), los = alleNrs.filter(n => !er.has(n));
+  if (los.length) h.push({ t: h.length ? 'Nog meer werken' : 'De collectie', z: '', w: los.map(n => [n, '']) });
+  return h;
 })();
+const REEKS = VERHAAL.flatMap(q => q.w.map(x => x[0]));
+const PLEK = {};
+VERHAAL.forEach((q, i) => q.w.forEach(([n, zin], j) => { PLEK[n] = { h: i, j, zin }; }));
+const brug = n => PLEK[n].zin;
+const hoofdstukVan = n => VERHAAL[PLEK[n].h];
+const waarIn = n => 'Hoofdstuk ' + (PLEK[n].h + 1) + ', deel ' + (PLEK[n].j + 1) + ' van ' + hoofdstukVan(n).w.length;
+const volgende = () => { const g = val('voortgang', 'zelf'); return g && alleNrs.includes(g) && !isKlaar(g) ? g : REEKS.find(n => !isKlaar(n)) || 0; };
+const kiesZelf = n => { put('voortgang', 'zelf', n === REEKS.find(m => !isKlaar(m)) ? null : n); location.hash = '#vandaag'; };
 const laatste = () => gedaan().sort((a, b) => klaarOp(b).localeCompare(klaarOp(a)) || (val('voortgang', 'laatst') === b) - (val('voortgang', 'laatst') === a) || b - a)[0] || 0;
 
 /* ---------- Licht: volgt de klok van de bezoeker, heel zacht ---------- */
@@ -401,18 +405,6 @@ function taal(l) {
 const origineel = l => l.c.or && h('p.origineel', { lang: taal(l) }, l.c.or);
 
 /* ---------- 1. Vandaag ---------- */
-// Kies zelf een zaal: per zaal het eerste werk dat er nog niet hangt.
-function zaalKeuze(nu) {
-  const vak = h('div.keuzezaal', { hidden: true, id: 'keuzezaal' });
-  const b = tekstknop('Kies een andere zaal', () => { vak.hidden = !vak.hidden; b.setAttribute('aria-expanded', String(!vak.hidden)); if (!vak.hidden) vak.scrollIntoView({ block: 'nearest', behavior: stilBeeld() ? 'auto' : 'smooth' }); });
-  b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'keuzezaal');
-  vak.append(h('ul', null, ORDE.filter(o => inZaal(o).length).map(o => {
-    const n = LES[nu - 1].o === o ? nu : inZaal(o).find(x => !isKlaar(x));
-    const inhoud = [h('span.staal.Z-' + o, { 'aria-hidden': 'true' }), h('span', null, h('b', null, zaalNaam(o)), h('span', null, n ? titelVan(n) : 'Alles hangt er al'), n === nu && h('span.zacht', null, 'Dit werk staat nu klaar'))];
-    return h('li', null, !n || n === nu ? h('div.zaalrij', null, inhoud) : h('button.zaalrij', { type: 'button', onclick: () => { put('voortgang', 'volgt', n); toon(true); meld('Nu klaar: ‘' + titelVan(n) + '’.'); } }, inhoud));
-  })));
-  return [b, vak];
-}
 // Een week na een werk komt er één vraag terug.
 let terugNu = 0;
 const terugWeg = new Set();
@@ -446,13 +438,14 @@ function toonVandaag() {
     const l = LES[nxt - 1], m = LES[net - 1];
     main.append(zaal(l.o, 'entree morgen', legeplek('Morgen hangt hier: ' + l.t), [
       h('div.kaartje', null, m.d ? daadBlok(net, 'Neem dit mee naar buiten') : h('p', null, 'Je bent klaar voor vandaag.')),
-      h('div.daden', null, h('p', null, 'Je bent klaar voor vandaag. De zaal gaat zachtjes dicht.'), link('Naar de avondkamer', '#avondkamer', 'knop'), link('Toch alvast verder', '#les-' + nxt, 'tekstknop'), zaalKeuze(nxt))]));
+      h('div.daden', null, h('p', null, 'Je bent klaar voor vandaag. De zaal gaat zachtjes dicht.'), link('Naar de avondkamer', '#avondkamer', 'knop'), link('Toch alvast verder', '#les-' + nxt, 'tekstknop'))]));
+    onder.push(h('section', null, h('h2', null, PLEK[nxt].j ? 'Zo gaat het verhaal verder' : 'Morgen begint een nieuw hoofdstuk'), !PLEK[nxt].j && h('p', null, h('b.hoofdnaam', null, hoofdstukVan(nxt).t)), h('p', null, brug(nxt)), link('Bekijk de hele verhaallijn', '#verhaal', 'tekstknop')));
     onder.push(h('section', null, h('h2', null, 'Vandaag opgehangen'), h('p', null, '‘' + m.t + '’ hangt nu in zaal ' + zaalNaam(m.o) + '.'), h('blockquote', null, '“' + m.c.q + '”'), naarOefenen('Oefen je citaten')));
   } else {
     const l = LES[nxt - 1], m = net && LES[net - 1];
     main.append(zaal(l.o, 'entree', muurwerk(nxt), [
-      h('div.kaartje', null, kop(l.t), l.w && h('p.bijschrift', null, l.w), l.kort && h('p', null, l.kort)),
-      h('div.daden', null, h('p', null, 'Nieuw in je collectie, werk ' + (tel + 1) + ' van ' + N), link(val('voortgang', 'stap-' + nxt) ? 'Lees verder in de catalogus' : 'Open de catalogus', '#les-' + nxt, 'knop'), zaalKeuze(nxt))]));
+      h('div.kaartje', null, kop(l.t), l.w && h('p.bijschrift', null, l.w), h('p', null, brug(nxt) || l.kort)),
+      h('div.daden', null, link(val('voortgang', 'stap-' + nxt) ? 'Lees verder in de catalogus' : 'Open de catalogus', '#les-' + nxt, 'knop'), h('a.hoofdstuklink', { href: '#verhaal' }, h('span', null, waarIn(nxt)), h('b', null, hoofdstukVan(nxt).t)))]));
     if (m) {
       if (m.d && !val('voortgang', 'daad-' + net)) onder.push(h('section', null, daadBlok(net, 'De daad van je vorige werk')));
       onder.push(h('section', null, h('h2', null, 'Nog even onthouden'), h('blockquote', null, '“' + m.c.q + '”'), h('p.bijschrift', null, m.c.w), link('Naar de bibliotheek', '#bibliotheek', 'tekstknop')));
@@ -467,8 +460,8 @@ function toonLes(n) {
   const l = LES[n - 1], x = X(n), klaar = isKlaar(n), begonnen = val('voortgang', 'stap-' + n);
   if (!klaar && !begonnen && n !== volgende()) {
     main.append(zaal(l.o, 'entree morgen', legeplek('Hier komt: ' + l.t), [
-      h('div.kaartje', null, h('h2', null, 'Werk ' + n + ' hangt er nog niet'), l.kort && h('p', null, l.kort)),
-      h('div.daden', null, knop('Neem dit als volgende werk', () => { put('voortgang', 'volgt', n); location.hash = '#vandaag'; }), link('Naar zaal ' + zaalNaam(l.o), zaalLink(l.o), 'tekstknop'))]));
+      h('div.kaartje', null, h('h2', null, 'Werk ' + n + ' hangt er nog niet'), l.kort && h('p', null, l.kort), h('p', null, 'Dit werk komt vanzelf langs in hoofdstuk ' + (PLEK[n].h + 1) + ': ' + hoofdstukVan(n).t + '.')),
+      h('div.daden', null, volgende() ? link('Verder met het verhaal', '#vandaag', 'knop') : null, tekstknop('Toch nu al lezen', () => kiesZelf(n)))]));
     return {};
   }
   let stap = klaar ? 0 : Math.min(3, Math.max(0, begonnen || 0)), notitie = null;
@@ -491,7 +484,7 @@ function toonLes(n) {
 
   const verhaal = () => spread(
     [plaat(n), regel('Werk ' + n, 'Zaal ' + zaalNaam(l.o)), kop(l.t), l.w && h('p.plaats', null, l.w), voorleesknop(l)],
-    [h('div.verhaal', null, l.v.map(p => h('p', null, p))),
+    [brug(n) && h('p.brug', null, brug(n)), h('div.verhaal', null, l.v.map(p => h('p', null, p))),
       Array.isArray(x.namen) && x.namen.length > 0 && h('div.noot', null, h('h2', null, 'Namen hardop'), h('ul', null, x.namen.map(([a, b]) => h('li', null, h('b', null, a), h('i', null, b)))))]);
 
   const citaat = () => h('section.zaal.wandtekst.Z-' + l.o, null,
@@ -536,14 +529,14 @@ function toonLes(n) {
     put('voortgang', 'les-' + n, dag());
     put('voortgang', 'laatst', n);
     put('voortgang', 'stap-' + n, null);
-    if (val('voortgang', 'volgt') === n) put('voortgang', 'volgt', null);
+    if (val('voortgang', 'zelf') === n) put('voortgang', 'zelf', null);
     opruimLos(); notitie = null;
     const tel = gedaan().length, t = kop(l.t), stuk = lijst(n);
     const plaats = h('div.zaalbeeld', null);
     main.replaceChildren(plaats);
     plaats.append(zaal(l.o, 'entree ophangen', h('div.werk', null, lamp(), h('div.plekje', null, haak(), h('div.omtrek', { 'aria-hidden': 'true' }), h('div.hangend', null, stuk)), messing()), [
       h('div.kaartje', null, t, l.w && h('p.bijschrift', null, l.w), h('p', null, kern(n))),
-      h('div.daden', null, h('p', null, tel === N ? 'Dit was het laatste werk. Je museum is compleet.' : 'Hangt nu in zaal ' + zaalNaam(l.o) + ', werk ' + tel + ' van ' + N), link('Verder', '#vandaag', 'knop'), h('a.tekstknop', { href: wandelLink(l.o), onclick: () => { wandelNaar = n; } }, 'Onthul het in de zaal'))]));
+      h('div.daden', null, h('p', null, tel === N ? 'Dit was het laatste werk. Je museum is compleet.' : 'Hangt nu in zaal ' + zaalNaam(l.o) + ', werk ' + tel + ' van ' + N), hoofdstukVan(n).w.every(x => isKlaar(x[0])) && tel < N && h('p', null, 'Hoofdstuk ' + (PLEK[n].h + 1) + ' is uit: ' + hoofdstukVan(n).t + '.'), link('Verder', '#vandaag', 'knop'), h('a.tekstknop', { href: wandelLink(l.o), onclick: () => { wandelNaar = n; } }, 'Onthul het in de zaal'))]));
     const m = setTimeout(() => meld('Het schilderij hangt in zaal ' + zaalNaam(l.o) + '.'), stilBeeld() ? 100 : 1900);
     opruimen.push(() => clearTimeout(m));
     scrollTo(0, 0); t.focus({ preventScroll: true });
@@ -570,6 +563,7 @@ function toonMuseum() {
   main.append(h('div.blad.breed', null,
     h('div.plankop', null, kop('Jouw museum'), h('p', null, tel ? 'Je hebt ' + tel + ' van de ' + N + ' werken verzameld.' : 'De zalen zijn nog leeg. Je eerste werk staat klaar.')),
     N > 0 && h('a.binnen', { href: wandelLink() }, h('img', { src: 'img/wandeling.jpg', width: 1600, height: 900, alt: '' }), h('span.binnentekst', null, h('b', null, 'Loop door je museum'), h('span', null, 'Wandel door de zalen en bekijk je werken van dichtbij.'))),
+    N > 0 && verhaalStrook(),
     h('nav.plan', { 'aria-label': 'Plattegrond' }, ORDE.slice(0, 3).map(vertrek),
       h('a.vertrek.gangvak', { href: '#tijdlijn', class: 'p-gang' }, h('b', null, 'De lange gang'), h('span', null, 'Alle werken op jaar')), ORDE.slice(3).map(vertrek),
       kamer('Raadkamer', 'raadkamer'), kamer('Bibliotheek', 'bibliotheek'), kamer('Avondkamer', 'avondkamer')),
@@ -889,34 +883,62 @@ function toonAvondkamer() {
   } };
 }
 
+/* ---------- De verhaallijn ---------- */
+function verhaalStrook() {
+  const n = volgende(), i = n ? PLEK[n].h : VERHAAL.length - 1, q = VERHAAL[i], af = q.w.filter(x => isKlaar(x[0])).length;
+  return h('a.strook', { href: '#verhaal' }, h('span', null, n ? 'Je bent in hoofdstuk ' + (i + 1) + ' van ' + VERHAAL.length : 'Je hebt alle hoofdstukken uit'), h('b', null, n ? q.t : 'Lees het verhaal terug'),
+    n > 0 && h('span.blokjes', { 'aria-hidden': 'true' }, q.w.map(x => h('i', { class: isKlaar(x[0]) ? 'vol' : '' }))), n > 0 && h('span.sr', null, af + ' van ' + q.w.length + ' werken gelezen'));
+}
+function toonVerhaal() {
+  const nu = volgende(), hier = nu ? PLEK[nu].h : -1;
+  const werk = ([n, zin]) => { const l = LES[n - 1], klaar = isKlaar(n);
+    return h('li', { class: klaar ? 'klaar' : n === nu ? 'nu' : 'later', 'aria-current': n === nu ? 'step' : null },
+      klaar || n === nu ? h('a.verhaalduim', { href: '#les-' + n, tabindex: -1, 'aria-hidden': 'true' }, klaar ? lijst(n, { alt: '', lui: true }) : h('span.verhaalleeg.Z-' + l.o)) : h('span.verhaalduim', { 'aria-hidden': 'true' }, h('span.verhaalleeg.Z-' + l.o)),
+      h('div', null, h('p.verhaalwaar', null, l.w), klaar || n === nu ? h('h3', null, h('a', { href: '#les-' + n }, l.t)) : h('h3', null, l.t), zin && h('p', null, zin), n === nu && h('div.knoppen', null, link('Ga hier verder', '#les-' + n, 'knop')))); };
+  const delen = VERHAAL.map((q, i) => { const af = q.w.filter(x => isKlaar(x[0])).length;
+    return h('details.hoofdstuk', { open: i === hier || (hier < 0 && !i), id: 'hoofdstuk-' + (i + 1) }, h('summary', null, h('span.hoofdnr', { 'aria-hidden': 'true' }, String(i + 1)), h('span', null, h('span.sr', null, 'Hoofdstuk ' + (i + 1) + ': '), h('b.hoofdnaam', null, q.t), h('span.klein.zacht', null, af === q.w.length ? 'Uit' : af + ' van ' + q.w.length + ' gelezen'))), q.z && h('p.hoofdzin', null, q.z), h('ol', null, q.w.map(werk))); });
+  main.append(linnenkop('Het verhaal', 'Van Ramses tot nu, in ' + VERHAAL.length + ' hoofdstukken. Elk werk pakt de draad op waar het vorige ophield.'),
+    h('div.blad.verhaallijn', null, h('div.knoppen', null, link('Loop het verhaal na in het museum', '#wandeling', 'knop stil')), delen));
+  if (hier > 0) { const t = setTimeout(() => { const r = delen[hier].getBoundingClientRect(); if (r.top > innerHeight * .5) scrollTo({ top: scrollY + r.top - 90, behavior: 'auto' }); }, 60); opruimen.push(() => clearTimeout(t)); }
+}
+
 /* ---------- 9. De wandeling: door het museum lopen ---------- */
 const HOUT = { noten: 'beeld penseel zilver isabella leeuw loggia studeer uur grot dokter masker vleiers bagdad lagune perspectief drukpers pigment vlakken tuin waterval peren reus biljart leeszaal cafe ramses zuil cleopatra goud tulpen lauwer muur', zwart: 'rad ladder vuur david storm lier vloot wegen aquaduct steppe muren specerij rivier stilleven bamboe kachel haven berg ton vijgenboom zweven lens eik stekels rots nineve olifanten wastafeltje tenochtitlan zon sneeuw' };
 const houtVan = img => Object.keys(HOUT).find(k => HOUT[k].split(' ').includes(img)) || 'goud';
 const WAND = { M: '#6b383b', R: '#8d9d9d', F: '#3d5549', W: '#705a33', H: '#2f3748', K: '#85594a', D: '#573a50', V: '#2b565d' };
-let wandelCode = null, wandelStand = null, wandelNaar = 0;
-const laadWandeling = () => wandelCode || (wandelCode = new Promise((ok, nee) => { const s = h('script', { src: 'wandeling.js?v=3', onload: () => window.WANDELING ? ok(window.WANDELING) : nee(), onerror: nee }); document.head.append(s); }).catch(e => { wandelCode = null; throw e; }));
+let wandelCode = null, wandelStand = null, wandelNaar = 0, wandelStap = 0;
+const laadWandeling = () => wandelCode || (wandelCode = new Promise((ok, nee) => { const s = h('script', { src: 'wandeling.js?v=4', onload: () => window.WANDELING ? ok(window.WANDELING) : nee(), onerror: nee }); document.head.append(s); }).catch(e => { wandelCode = null; throw e; }));
 const ONTHULD = 'giornata-onthuld';
 const leesOnthuld = () => { try { const a = JSON.parse(localStorage.getItem(ONTHULD)); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } };
 const wandelLink = o => '#wandeling' + (o ? '-' + ZALEN[o][1] : '');
 function toonWandeling(o) {
   const rij = ORDE.filter(q => inZaal(q).length), gezien = leesOnthuld(), naar = wandelNaar;
   wandelNaar = 0;
-  let W = null, weg = false;
+  let W = null, weg = false, volg = !o, nuHier = 0;      // volg: Vorige en Volgende lopen de verhaallijn langs
+  const route = () => { const nx = REEKS.find(n => !isKlaar(n)); return REEKS.filter(n => isKlaar(n) || n === nx); };
+  const stap = d => {
+    if (!W) return;
+    if (!volg) return W.stap(d);
+    const R = route(), i = R.indexOf(nuHier), l = i < 0 ? (wandelStap && R.includes(wandelStap) ? R.indexOf(wandelStap) : d > 0 ? -1 : 0) : i;
+    W.werk(R[(l + d + R.length) % R.length]);
+  };
   const vak = h('div.wandelvak'), laden = h('p.wandelladen', { role: 'status' }, 'De deuren gaan open…');
-  const kaartje = h('div.wandelkaart', { hidden: true }), uitleg = h('p.wandeluitleg', null, 'Sleep om rond te kijken. Tik op de vloer om te lopen, of op een schilderij.');
-  const keuze = h('select', { 'aria-label': 'Ga naar zaal', onchange: () => W && W.zaal(keuze.value) }, rij.map(q => h('option', { value: q }, zaalNaam(q))));
-  const vorige = knop('Vorige', () => W && W.stap(-1), 'licht'), volg = knop('Volgende', () => W && W.stap(1), 'licht');
-  vorige.setAttribute('aria-label', 'Vorig schilderij'); volg.setAttribute('aria-label', 'Volgend schilderij');
-  const balk = h('div.wandelbalk', null, vorige, keuze, volg);
+  const kaartje = h('div.wandelkaart', { hidden: true }), uitleg = h('p.wandeluitleg', null, 'Sleep om rond te kijken. Tik op de vloer om te lopen, of op een schilderij. Met Volgende loop je het verhaal langs.');
+  const keuze = h('select', { 'aria-label': 'Ga naar zaal', onchange: () => { volg = keuze.value === 'verhaal'; if (!W) return; if (volg) { nuHier = 0; stap(1); } else W.zaal(keuze.value); } }, h('option', { value: 'verhaal' }, 'Het verhaal'), rij.map(q => h('option', { value: q }, zaalNaam(q))));
+  const vorige = knop('Vorige', () => stap(-1), 'licht'), verder = knop('Volgende', () => stap(1), 'licht');
+  vorige.setAttribute('aria-label', 'Vorig schilderij'); verder.setAttribute('aria-label', 'Volgend schilderij');
+  keuze.value = o || 'verhaal';
+  const balk = h('div.wandelbalk', null, vorige, keuze, verder);
   const fout = tekst => { if (weg) return; if (W) { const w = W; W = null; try { w.sluit(); } catch (e) { /* al weg */ } } vak.replaceChildren(h('div.wandelfout.stapel', null, h('p', null, tekst), h('div.knoppen', null, link('Bekijk de zalen als plattegrond', '#museum', 'knop licht')))); };
   const opWerk = n => {
     kaartje.hidden = !n; balk.classList.toggle('bij', !!n);
     if (!n) return;
+    nuHier = wandelStap = n;
     uitleg.hidden = true;
     const l = LES[n - 1], klaar = isKlaar(n);
-    kaartje.replaceChildren(h('h2', null, l.t), h('p.klein', null, klaar ? kern(n) : (l.kort || 'Nog onder het doek.')),
+    kaartje.replaceChildren(h('p.wandelwaar', null, waarIn(n)), h('h2', null, l.t), h('p.klein', null, (volg && brug(n)) || (klaar ? kern(n) : l.kort || 'Nog onder het doek.')),
       h('div.knoppen', null, klaar ? link('Lees dit werk terug', '#les-' + n, 'knop')
-        : n === volgende() ? link('Onthul dit werk', '#les-' + n, 'knop') : knop('Neem dit als volgende werk', () => { put('voortgang', 'volgt', n); location.hash = '#vandaag'; })));
+        : n === volgende() ? link('Onthul dit werk', '#les-' + n, 'knop') : tekstknop('Toch nu al lezen', () => kiesZelf(n))));
     meld((klaar ? '' : 'Nog onder het doek: ') + l.t + '.');
   };
   main.append(h('section.wandeling', { 'aria-label': 'Wandeling door het museum' }, h('h1.sr', { tabindex: -1 }, 'Loop door je museum'), vak, laden, h('div.wandelonder', null, uitleg, kaartje, balk)));
@@ -925,7 +947,7 @@ function toonWandeling(o) {
     if (weg) return;
     W = M.open(vak, { licht: document.documentElement.dataset.licht || 'dag', stil: stilBeeld(),
       zalen: rij.map(q => ({ o: q, naam: zaalNaam(q), kleur: WAND[q], licht: q === 'R', werken: inZaal(q).map(n => ({ n, titel: LES[n - 1].t, regel: isKlaar(n) ? LES[n - 1].w : 'Nog onder het doek', img: LES[n - 1].img, stijl: houtVan(LES[n - 1].img), klaar: isKlaar(n), nieuw: isKlaar(n) && !gezien.has(n) })) })),
-      start: o ? { zaal: o, werk: naar } : wandelStand || { zaal: rij[0] }, opWerk, opZaal: q => { keuze.value = q; },
+      start: o ? { zaal: o, werk: naar } : wandelStand || { zaal: LES[route()[0] - 1].o }, opWerk, opZaal: q => { if (!volg) keuze.value = q; },
       onthuld: ns => { ns.forEach(n => gezien.add(n)); try { localStorage.setItem(ONTHULD, JSON.stringify([...gezien])); } catch (e) { /* dan volgende keer weer */ } },
       opFout: () => fout('Het beeld viel weg. Open de wandeling opnieuw, of bekijk de zalen op de gewone manier.') });
     laden.remove();
@@ -1001,7 +1023,7 @@ function dichtbij(n) {
 /* ---------- Weergave kiezen ---------- */
 let opruimen = [], weergave = null, dagVanWeergave = '';
 function opruimLos() { opruimen.splice(0).forEach(f => f()); }
-const SCHERMEN = { vandaag: toonVandaag, museum: toonMuseum, tijdlijn: toonTijdlijn, bibliotheek: toonBibliotheek, raadkamer: toonRaadkamer, avondkamer: toonAvondkamer };
+const SCHERMEN = { vandaag: toonVandaag, museum: toonMuseum, tijdlijn: toonTijdlijn, verhaal: toonVerhaal, bibliotheek: toonBibliotheek, raadkamer: toonRaadkamer, avondkamer: toonAvondkamer };
 const OUD = { fresco: 'museum', citaten: 'bibliotheek', raad: 'raadkamer', avond: 'avondkamer' };      // adressen van vroeger
 const heeft = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 function plek() {
@@ -1010,7 +1032,7 @@ function plek() {
   if (z) return { naam: 'zaal', o: z, menu: 'museum' };
   if (N && (w || s === 'wandeling')) return { naam: 'wandeling', o: w, menu: 'museum' };
   const naam = heeft(SCHERMEN, s) ? s : 'vandaag';
-  return { naam, menu: naam === 'tijdlijn' ? 'museum' : naam };
+  return { naam, menu: naam === 'tijdlijn' || naam === 'verhaal' ? 'museum' : naam };
 }
 function toon(focus, houd) {
   const p = plek();

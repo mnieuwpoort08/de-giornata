@@ -264,7 +264,7 @@ export function open(host, o) {
   function ga(naar, kijk, erna) {
     nu = null; o.opWerk(null); const pt = route(naar), alle = [pos.clone(), ...pt], len = [0]; for (let i = 1; i < alle.length; i++) len.push(len[i - 1] + alle[i].distanceTo(alle[i - 1])); const tot = len[len.length - 1];
     if (stil || tot < .02 && !kijk) { pos.copy(naar); if (kijk) { blik.y = kijk.y; blik.p = kijk.p; } doel = null; erna && erna(); vraag(); return; }
-    doel = { alle, len, tot, t: 0, duur: klem(.7 + tot / 3.3, .9, 7), y0: blik.y, p0: blik.p, kijk, erna }; vaart.y = vaart.p = 0; vraag();
+    doel = { alle, len, tot, t: 0, duur: klem(.8 + tot / 4.4, .9, 6), y0: blik.y, p0: blik.p, kijk, erna }; vaart.y = vaart.p = 0; vraag();
   }
   const kort = (a, b) => { let d = (b - a) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return d; };
   function langsPad(D, s) { let i = 1; while (i < D.len.length - 1 && D.len[i] < s) i++; const f = (s - D.len[i - 1]) / ((D.len[i] - D.len[i - 1]) || 1); return D.alle[i - 1].clone().lerp(D.alle[i], klem(f, 0, 1)); }
