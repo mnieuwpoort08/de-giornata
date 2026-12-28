@@ -36,6 +36,8 @@ In deze versie antwoordt de raadkamer niet zelf. Je kopieert je vraag en plakt d
 
 Een app voor je telefoon: een museum in het donker, waar bij elk verhaal dat je leest een lamp aangaat. Tik op Begin en je zit in het eerste verhaal: een korte scène, een gok, de ontknoping, het hele verhaal en één zin om te onthouden. Je loopt een pad langs 100 schilderijen, met een quiz en een lijst met je eigen citaten. Werkt na de eerste keer ook zonder internet. Open de link op je telefoon en zet hem op je beginscherm.
 
+De schilderijen hebben diepte: je lamp maakt echte schaduwen. De dieptekaarten (`docs/img/diepte-*.jpg`) zijn berekend met [MiDaS](https://github.com/isl-org/MiDaS) (MIT-licentie). Alle geluid wordt live gemaakt in `docs/kort/klank.js`.
+
 De korte teksten staan in `bron/kort.teksten.js`. Na een wijziging: `node bron/kort.bouw.js`.
 
 ## Goed om te weten

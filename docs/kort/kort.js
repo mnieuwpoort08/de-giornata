@@ -6,7 +6,8 @@ const h = (t, p, ...k) => { const [naam, ...kl] = t.split('.'), e = document.cre
 
 /* ---------- Voortgang, zelfde bewaarplek als de grote versie ---------- */
 const LS = 'giornata'; let geheugen = null;
-const lees = () => { try { const o = JSON.parse(localStorage.getItem(LS)); if (o && o.docs && typeof o.docs === 'object') return o; } catch (e) { /* leeg of kapot */ } return geheugen || { uid: null, docs: {}, pend: {} }; };
+let vol = false;      // vol: dit apparaat wil niets bewaren, dan onthouden we het tot de app sluit
+const lees = () => { if (vol && geheugen) return geheugen; try { const o = JSON.parse(localStorage.getItem(LS)); if (o && o.docs && typeof o.docs === 'object') return o; } catch (e) { /* leeg of kapot */ } return geheugen || { uid: null, docs: {}, pend: {} }; };
 const kaart = () => lees().docs.voortgang || {};
 const dag = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function bewaar(n) {
@@ -14,7 +15,7 @@ function bewaar(n) {
   if (v['les-' + n]) return;
   const zet = (k, w) => { v[k] = w; p[k] = Date.now() + '.k'; };
   zet('les-' + n, dag()); zet('laatst', n); if (v.zelf === n) zet('zelf', null);
-  geheugen = S; try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* dan alleen voor nu */ }
+  geheugen = S; try { localStorage.setItem(LS, JSON.stringify(S)); vol = false; } catch (e) { vol = true; }
 }
 // Neemt de code over die het grote museum maakt. Wat hier al staat, blijft staan.
 function neemOver(code) {
@@ -27,7 +28,7 @@ function neemOver(code) {
     if (k !== 'voortgang' && k !== 'raad' && typeof v !== 'string' && v !== true) continue;
     if (k === 'raad' && !(typeof v.v === 'string' && typeof v.a === 'string' && typeof v.d === 'string')) continue;
     H[q] = v; (S.pend[k] = S.pend[k] || {})[q] = Date.now() + '.k'; if (k === 'voortgang' && /^les-/.test(q)) nieuw++; }
-  geheugen = S; try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* dan alleen voor nu */ }
+  geheugen = S; try { localStorage.setItem(LS, JSON.stringify(S)); vol = false; } catch (e) { vol = true; }
   return nieuw;
 }
 const klaar = n => !!kaart()['les-' + n], gedaan = () => { const k = kaart(); return WERK.filter(l => k['les-' + l.n]); };
@@ -37,7 +38,7 @@ function reeks() { const k = kaart(), s = new Set(WERK.map(l => k['les-' + l.n])
 
 /* ---------- Bouwstenen ---------- */
 const plaat = l => '../img/' + l.img + '.jpg', klein = l => '../img/klein-' + l.img + '.jpg';
-const haalVast = l => { if (l) new Image().src = plaat(l); };
+const haalVast = l => { if (l) { new Image().src = plaat(l); new Image().src = '../img/diepte-' + l.img + '.jpg?v=2'; } };
 const knop = (t, f) => h('button.knop', { type: 'button', onclick: f }, t);
 const kop = (t, soort = 'h1') => h(soort, { tabindex: -1 }, t);
 const zet = (...k) => { app.replaceChildren(...k); scrollTo(0, 0); };
@@ -47,17 +48,11 @@ const net = q => '“' + q.replace(/“/g, '‘').replace(/”/g, '’') + '”'
 const lampen = g => g + (g === 1 ? ' lamp aan' : ' lampen aan');
 const plat = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- Geluid: kleine klokjes en een lichtknop, uit te zetten bij Ik ---------- */
-const AAN = 'giornata-geluid'; let klank = null, geluid = true; try { geluid = localStorage.getItem(AAN) !== 'uit'; } catch (e) { /* aan */ }
-function toonTjes(lijst) {
-  if (!geluid) return;
-  try {
-    klank = klank || new (window.AudioContext || window.webkitAudioContext)(); if (klank.state === 'suspended') klank.resume();
-    const t = klank.currentTime + .02;
-    lijst.forEach(([f, bij, duur, hard, soort]) => { const o = klank.createOscillator(), g = klank.createGain(); o.type = soort || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + bij); g.gain.exponentialRampToValueAtTime(hard, t + bij + .012); g.gain.exponentialRampToValueAtTime(.0001, t + bij + duur); o.connect(g).connect(klank.destination); o.start(t + bij); o.stop(t + bij + duur + .05); });
-  } catch (e) { /* dan stil */ }
-}
-const KLANK = { goed: () => toonTjes([[523, 0, 1.1, .09], [784, .09, 1.3, .08], [1047, .18, 1.6, .05], [1568, .18, 1.2, .015]]), mis: () => toonTjes([[147, 0, .7, .12], [139, .05, .8, .07]]), lamp: () => toonTjes([[1900, 0, .03, .06, 'square'], [220, .12, 1.8, .06], [330, .16, 1.8, .045], [440, .2, 2, .035], [660, .26, 2.2, .02]]), hoofdstuk: () => toonTjes([[98, 0, 2.6, .14], [147, .04, 2.4, .07], [196, .5, 2.2, .05], [294, .9, 2.4, .035]]) };
+/* ---------- Geluid staat in klank.js; uit te zetten bij Ik ---------- */
+const AAN = 'giornata-geluid'; let geluid = true; try { geluid = localStorage.getItem(AAN) !== 'uit'; } catch (e) { /* aan */ }
+const KLANK = new Proxy({}, { get: (_, k) => (...a) => { try { if (window.KLANK && window.KLANK[k]) window.KLANK[k](...a); } catch (e) { /* dan stil */ } } }); KLANK.aan(geluid);
+const sfeer = (img, licht) => { KLANK.sfeer(((window.SCENES || {})[img] || {}).k || 'binnen'); KLANK.licht(licht); };
+addEventListener('click', e => { if (e.target.closest('.knop,.tabs a,.gang a,.rij > *,.tegels a,.sluit,.meer > *')) KLANK.tik(); }, true);
 const tril = v => { try { navigator.vibrate && navigator.vibrate(v); } catch (e) { /* niets */ } };
 
 /* ---------- Welkom: één tik en je bent bezig ---------- */
@@ -65,7 +60,7 @@ function welkom() {
   const l = volgende(), d = DOEK('masker', '', { hoog: .78, zoom: 1.02 });
   const s = h('div.scherm.welkom', null, h('div.beeld', null, d.el), h('div.groet', null, h('p.merk', null, 'Giornata'), kop('Steek elke dag een lamp aan'), h('p', null, 'Honderd schilderijen in het donker. Lees het verhaal, en het licht gaat aan.'),
     h('a.knop', { href: '#les-' + l.n }, 'Begin'), h('div.rij', null, !los && (appel || vraagOp) ? h('button', { type: 'button', onclick: () => tip(s) }, 'Zet op beginscherm') : null, h('button', { type: 'button', onclick: () => codeVel(s) }, 'Ik heb een code'))));
-  schijn(s, d); zet(s);
+  schijn(s, d); zet(s); sfeer('masker', 0);
 }
 // Met je vinger stuur je de lamp
 const schijn = (s, d) => { ['pointerdown', 'pointermove'].forEach(k => s.addEventListener(k, e => { if (!e.target.closest('.lees,.onder,.groet') || k === 'pointermove') d.wijs(e); }, { passive: true })); };
@@ -78,32 +73,38 @@ function codeVel(s) {
 }
 
 /* ---------- Knoppen onderin ---------- */
-const TEKEN = { leren: '<path d="M6 25c0-6 20-4 20-10S9 11 9 6"/><circle cx="6" cy="26" r="2.5"/><circle cx="9" cy="5" r="2.5"/>', quiz: '<path d="M10 12a6 6 0 1 1 9 5c-2 1-3 2-3 5"/><circle cx="16" cy="26.5" r="1" fill="currentColor"/>', citaten: '<path d="M5 6h22v16H15l-6 5v-5H5z"/><path d="M10 12h12M10 16.500h8"/>', ik: '<circle cx="16" cy="11" r="5"/><path d="M6 27c1-7 5-9 10-9s9 2 10 9"/>' };
 function tabs(nu) {
+  const T = { leren: '<path d="M4 11h24v17H4z"/><path d="M8 15h16v9H8z"/><path d="M16 11V7M9 5h14"/>', quiz: '<path d="M10.500 11.500a5.800 5.800 0 1 1 8.700 5c-2.200 1.300-3.200 2.300-3.200 5"/><circle cx="16" cy="26.500" r="1.100" fill="currentColor"/>', citaten: '<path d="M14 8c-5 1.500-8 5-8 10.500V24h8v-7.500H9.500M27 8c-5 1.500-8 5-8 10.500V24h8v-7.500h-4.500"/>', ik: '<path d="M7 28V13h18v15zM5 28h22M7 13l3-6h12l3 6"/><path d="M13 28v-4h6v4M16 24v-6"/>' };
   return h('nav.tabs', { 'aria-label': 'Menu' }, [['leren', 'Leren', '#'], ['quiz', 'Quiz', '#quizkeuze'], ['citaten', 'Citaten', '#citaten'], ['ik', 'Ik', '#ik']].map(([k, naam, href]) => {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 32 32'); svg.setAttribute('aria-hidden', 'true'); svg.innerHTML = TEKEN[k];
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 32 32'); svg.setAttribute('aria-hidden', 'true'); svg.innerHTML = T[k];
     return h('a', { href, 'aria-current': k === nu ? 'page' : null }, svg, naam); }));
 }
-const blad = (nu, titel, rechts, inhoud, dok) => zet(h('div.app', null, h('header.kop', null, kop(titel), rechts && h('span', null, rechts)), h('div.inhoud' + (dok ? '.metdok' : ''), null, inhoud), dok, tabs(nu)));
+const blad = (nu, titel, rechts, inhoud, dok) => zet(h('div.app', null, h('header.kop', null, kop(titel), rechts && h('span', null, rechts)), h('div.inhoud' + (dok ? '.metdok' : ''), null, inhoud), dok, tabs(nu))) || (KLANK.sfeer('binnen'), KLANK.licht(.5));
 
 /* ---------- Leren: een donkere gang, waar steeds meer lampen branden ---------- */
 function pad() {
   const v = volgende(), r = reeks(), af = vandaagAf(), aan = gedaan().length; let hier = null;
+  const alleen = (i, n) => n % 2 ? i === 0 : n > 2 && (i === 0 || i === n - 1);
   const delen = window.KORT.map((H, i) => {
-    const g = H.w.filter(l => klaar(l.n)).length, nog = !g && !(v && v.h === i);
-    return h('section' + (nog ? '.dicht' : ''), null, h('div.hoofdstuk', null, h('h2', null, H.t), nog ? null : h('p', null, H.z), h('div.lampjes', null, H.w.map(l => h('i', { class: klaar(l.n) ? 'aan' : null, 'aria-hidden': 'true' })), h('span.sr', null, g + ' van ' + H.w.length + ' gelezen'))), h('ol.gang', null, H.w.map((l, j) => {
-      const nu = v && l.n === v.n, a = klaar(l.n), kant = j % 2 ? '.rechts' : '.links';
-      const binnen = [h('span.werk', null, a || nu ? h('img', { src: nu ? plaat(l) : klein(l), alt: '', loading: nu ? 'eager' : 'lazy' }) : null), h('span.naam', null, nu ? h('i', null, af ? 'Voor morgen' : 'Vandaag') : null, h('b', null, l.t), nu ? h('span', null, l.brug) : a ? null : h('span.sr', null, 'Nog donker'))];
-      const li = h('li' + (nu ? '.nu' : kant + (a ? '.klaar' : '.later')), null, a || nu ? h('a', { href: '#les-' + l.n }, binnen) : h('div', null, binnen)); if (nu) hier = li; return li; }))); });
+    const g = H.w.filter(l => klaar(l.n)).length, nog = !g && !(v && v.h === i), m = v && v.h === i ? v.j : -1;
+    return h('section.zaal' + (nog ? '.dicht' : ''), null, h('div.hoofdstuk', null, h('div.deur', null, h('p.opschrift', null, 'Zaal ' + (i + 1)), h('div.opening', null, h('h2', null, H.t), nog ? null : h('p', null, H.z), h('div.lampjes', null, H.w.map(l => h('i', { class: klaar(l.n) ? 'aan' : null, 'aria-hidden': 'true' })), h('span.sr', null, g + ' van ' + H.w.length + ' gelezen'))))), h('ol.gang', null, H.w.map((l, j) => {
+      const nu = j === m, a = klaar(l.n), solo = m < 0 ? alleen(j, H.w.length) : j < m ? alleen(j, m) : alleen(j - m - 1, H.w.length - m - 1);
+      const binnen = [a || nu ? h('span.gloed', { 'aria-hidden': 'true' }) : null, h('span.werk', null, nu ? DOEK(l.img, '', { kaal: 1, hoog: .999, zoom: 1.03 }).el : a ? h('img', { src: klein(l), alt: '', loading: 'lazy' }) : null, a || nu ? h('span.lampje', { 'aria-hidden': 'true' }) : null), h('span.naam', null, nu ? h('i', null, af ? 'Voor morgen' : 'Vandaag') : null, h('b', null, l.t), nu ? h('span', null, l.brug) : a ? null : h('span.sr', null, 'Nog donker'))];
+      const li = h('li' + (nu ? '.nu' : (a ? '.klaar' : '.later') + (solo ? '.solo' : '')), null, a || nu ? h('a', { href: '#les-' + l.n }, binnen) : h('div', null, binnen)); if (nu) hier = li; return li; }))); });
+  const eind = h('div.einde' + (v ? '' : '.vol'), null, v ? null : h('p', null, 'Alle honderd lampen branden.'));
   const dok = v ? h('div.dok', null, h('a.knop', { href: '#les-' + v.n }, af ? 'Nog eentje' : 'Begin')) : null;
-  blad('leren', 'Giornata', r > 1 ? r + ' dagen op rij' : lampen(aan), delen, dok);
-  if (hier) { const t = hier.getBoundingClientRect(); scrollTo(0, Math.max(0, t.top + scrollY - 96)); }
+  blad('leren', 'Giornata', r > 1 ? r + ' dagen op rij' : lampen(aan), [delen, eind], dok);
+  // Eerst alles meten, dan pas zalen buiten beeld overslaan: zo klopt de plek van het werk van vandaag. Komen de letters later, dan nog eens.
+  const zalen = [...app.querySelectorAll('.zaal')], meet = () => { zalen.forEach(z => z.classList.remove('lui')); const hoog = zalen.map(z => z.offsetHeight); zalen.forEach((z, i) => { z.style.containIntrinsicBlockSize = 'auto ' + hoog[i] + 'px'; z.classList.add('lui'); }); };
+  const plek = () => { if (hier) scrollTo(0, Math.max(0, hier.querySelector('.lampje').getBoundingClientRect().top + scrollY - app.querySelector('.kop').offsetHeight - 30)); };
+  meet(); plek();
+  if (document.fonts && document.fonts.status !== 'loaded') { let geraakt = false; ['touchstart', 'wheel', 'keydown'].forEach(k => addEventListener(k, () => { geraakt = true; }, { once: true, passive: true })); document.fonts.ready.then(() => { if (zalen[0].isConnected && !geraakt) { meet(); plek(); } }); }
 }
 
 /* ---------- Eén werk: zoeken in het donker, het licht gaat aan, het hele verhaal, het citaat ---------- */
 function speel(l, opt) {
-  let stap = 0, gok = null, bezig = false, kijker = null; const opties = hussel(l.o), stappen = opt.quiz ? 2 : 4;
-  const d = DOEK(l.img, 'Schilderij bij ' + l.t, { hoog: .6 }), beeld = h('div.beeld', null, d.el), vel = h('div.vel', { 'aria-live': 'polite' });
+  const B = opt.quiz ? null : hervat(l.n); let stap = B ? B.stap : 0, gok = B ? B.gok : null, bezig = false, kijker = null; const opties = hussel(l.o), stappen = opt.quiz ? 2 : 4;
+  const d = DOEK(l.img, 'Schilderij bij ' + l.t, { hoog: .6 }), beeld = h('div.beeld', null, d.el), vel = h('div.vel');
   const blokjes = h('div.balk', null, Array.from({ length: opt.quiz ? opt.van : stappen }, () => h('i', { 'aria-hidden': 'true' })), h('a.sluit', { href: opt.quiz ? '#quizkeuze' : '#', 'aria-label': 'Stoppen' }));
   function verder() { if (bezig || (stap === 0 && gok === null)) return; if (stap === stappen - 1) return opt.klaar(gok === l.o[0]); stap++; teken(true); }
   function terug() { if (stap > 0 && !bezig) { stap--; teken(true); } }
@@ -113,7 +114,7 @@ function speel(l, opt) {
     if (stap === 0) {
       boven = [kop(l.t, 'h2'), h('p', null, l.a), h('p.vraag', null, l.v)];
       onder = h('div.keuzes', null, opties.map(o => h('button.keuze', { type: 'button', onclick: e => {
-        if (bezig) return; bezig = true; gok = o; const goed = o === l.o[0]; tril(goed ? 18 : [12, 60, 12]); (goed ? KLANK.goed : KLANK.mis)(); d.zet({ vloed: 1, zoom: 1 });
+        if (bezig) return; bezig = true; gok = o; const goed = o === l.o[0]; tril(goed ? 18 : [12, 60, 12]); goed ? KLANK.goed() : KLANK.mis(); KLANK.licht(1); d.zet({ vloed: 1, zoom: 1.02 });
         e.currentTarget.parentNode.querySelectorAll('button').forEach(b => { if (b.textContent === l.o[0]) b.classList.add('goed'); else if (b === e.currentTarget) b.classList.add('mis'); else b.classList.add('stil'); });
         setTimeout(() => { bezig = false; if (s.isConnected && stap === 0) verder(); }, 950); } }, o)));
     } else if (stap === 1) {
@@ -126,9 +127,11 @@ function speel(l, opt) {
       boven = [h('h2.citaat' + (l.q.length > 95 ? '.lang' : ''), { tabindex: -1 }, net(l.q)), h('p.waar', null, l.qw), h('p.onthoud', null, h('b', null, 'Om te onthouden'), l.m)];
       onder = [knop(klaar(l.n) ? 'Klaar' : 'Steek de lamp aan', verder), h('div.rij', null, h('button', { type: 'button', onclick: e => deel(l, e.currentTarget) }, 'Deel dit citaat'))];
     }
+    if (beweeg) { KLANK.licht(stap === 0 ? 0 : stap === 2 ? .55 : stap === 3 ? .35 : 1); if (stap > 1) KLANK.blad(); }
+    if (!opt.quiz) onthoud({ n: l.n, stap, gok, top: 0 });
     s.dataset.stap = stap; const lees = h('div.lees.stap', null, boven); vel.replaceChildren(lees, onder ? h('div.onder', null, onder) : ''); lees.scrollTop = 0;
     if (stap === 2) {
-      d.zet({ vloed: 1, hoog: .62, dim: 0, zoom: 1.04 }); lees.addEventListener('scroll', () => { const p = Math.min(1, lees.scrollTop / (lees.clientHeight * .5)); d.zet({ dim: p * .8 }); blokjes.classList.toggle('vast', p > .5); }, { passive: true });
+      d.zet({ vloed: 1, hoog: .62, dim: 0, zoom: 1.04 }); lees.addEventListener('scroll', () => { const p = Math.min(1, lees.scrollTop / (lees.clientHeight * .5)); d.zet({ dim: p * .8 }); blokjes.classList.toggle('vast', p > .5); onthoud({ n: l.n, stap, gok, top: Math.round(lees.scrollTop) }); }, { passive: true }); if (B && B.stap === 2 && !beweeg) requestAnimationFrame(() => { lees.scrollTop = B.top || 0; });
       if (window.IntersectionObserver && !plat()) { kijker = new IntersectionObserver(x => x.forEach(i => { if (i.isIntersecting) i.target.classList.add('aan'); }), { root: lees, rootMargin: '0px 0px -22% 0px' }); s.classList.add('licht'); lees.querySelectorAll('.alinea').forEach(a => kijker.observe(a)); }
     } else {
       blokjes.classList.remove('vast');
@@ -140,27 +143,33 @@ function speel(l, opt) {
   const s = h('div.scherm.spel', null, beeld, vel, blokjes); let x0 = null, y0 = 0; schijn(s, d);
   vel.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
   vel.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return; if (dx < 0) { if (stap < stappen - 1 && stap !== 2) verder(); } else terug(); }, { passive: true });
-  teken(false); zet(s);
+  teken(false); zet(s); sfeer(l.img, 0);
 }
+let kantelt = false;
 // Een nieuw hoofdstuk opent met een eigen titelblad
 function titelblad(l, door) {
-  const H = window.KORT[l.h], d = DOEK(H.w[Math.min(2, H.w.length - 1)].img, '', { hoog: 1, dim: .25, zoom: 1.25 }); KLANK.hoofdstuk();
-  const s = h('div.scherm.titelblad', null, h('div.beeld', null, d.el), h('div.groet', null, h('p.merk', null, 'Hoofdstuk ' + (l.h + 1) + ' van ' + window.KORT.length), kop(H.t), h('p', null, H.z), knop('Ga naar binnen', () => { door(); richt(); })), h('a.sluit', { href: '#', 'aria-label': 'Stoppen' }));
+  const H = window.KORT[l.h], d = DOEK(H.w[Math.min(2, H.w.length - 1)].img, '', { hoog: .66, vloed: .3, zoom: 1.12 }); sfeer(H.w[Math.min(2, H.w.length - 1)].img, .2); KLANK.hoofdstuk();
+  const s = h('div.scherm.titelblad', null, h('div.beeld', null, d.el), h('div.groet', null, h('p.merk', null, 'Zaal ' + (l.h + 1) + ' van ' + window.KORT.length), kop(H.t), h('p', null, H.z), knop('Ga naar binnen', () => { door(); richt(); }), DOEK.magKantelen() && !kantelt ? h('div.rij', null, h('button', { type: 'button', onclick: async e => { const b = e.currentTarget; kantelt = await DOEK.kantel(); b.textContent = kantelt ? 'Kantel je telefoon maar' : 'Dat kan nu niet'; } }, 'Laat het beeld meebewegen')) : null), h('a.sluit', { href: '#', 'aria-label': 'Stoppen' }));
   schijn(s, d); zet(s);
 }
+// Midden in een verhaal weg? Dan ga je verder waar je was.
+const BEZIG = 'giornata-bezig';
+const onthoud = o => { try { o ? localStorage.setItem(BEZIG, JSON.stringify(o)) : localStorage.removeItem(BEZIG); } catch (e) { /* niets */ } };
+const hervat = n => { try { const o = JSON.parse(localStorage.getItem(BEZIG)); return o && o.n === n && o.stap > 0 && o.stap < 4 && typeof o.gok === 'string' ? o : null; } catch (e) { return null; } };
+let vorige = '#';
 function les(n) {
   const l = WERK.find(x => x.n === n), v = volgende();
   if (!l || (!klaar(n) && l !== v)) return location.replace('#');
   const nieuw = !klaar(n);
-  const door = () => speel(l, { klaar: () => { if (!nieuw) { location.hash = '#ik'; return; } bewaar(n); opgehangen(l); } });
-  if (nieuw && l.j === 0) titelblad(l, door); else door();
+  const door = () => speel(l, { klaar: () => { onthoud(null); if (!nieuw) { location.hash = vorige; return; } bewaar(n); opgehangen(l); } });
+  if (nieuw && l.j === 0 && !hervat(n)) titelblad(l, door); else door();
 }
 function opgehangen(l) {
   const v = volgende(), H = window.KORT[l.h], uit = H.w.every(x => klaar(x.n)), g = gedaan().length; haalVast(v);
-  const img = h('img', { src: '../img/lijst-' + l.img + '.jpg', alt: 'Schilderij bij ' + l.t + ', in een lijst' });
-  zet(h('div.scherm.hangt', null, h('div.muur', null, h('span.lamp', { 'aria-hidden': 'true' }), h('span.bundel', { 'aria-hidden': 'true' }), img, plat() ? null : h('span.goudstof', { 'aria-hidden': 'true' }, Array.from({ length: 26 }, (_, i) => h('i', { style: `--x:${Math.round(Math.cos(i * 2.4) * (60 + i * 6))}px;--y:${Math.round(Math.sin(i * 2.4) * (50 + i * 5) - 40)}px;--w:${(i % 7) * 40}ms` })))), h('div.vel', null, h('div.lees', null, kop(uit ? 'Hoofdstuk uit' : 'De lamp is aan'), h('p', null, uit ? 'Alle lampen van ‘' + H.t + '’ branden.' : g + ' van ' + N + '.' + (v ? ' Hierna: ' + v.t + '.' : '')), week()),
+  const d = DOEK(l.img, 'Schilderij bij ' + l.t + ', in een lijst', { vloed: 0, kaal: 1, hoog: .999, zoom: 1.04, lamp: [.5, .04] }), img = h('span.werk.groots-werk', null, d.el); setTimeout(() => d.zet({ vloed: 1 }), plat() ? 0 : 1000); KLANK.licht(1);
+  zet(h('div.scherm.hangt', null, h('div.muur', null, h('span.wand', { 'aria-hidden': 'true' }), h('div.ophang', null, h('span.lamp', { 'aria-hidden': 'true' }), img), plat() ? null : h('span.goudstof', { 'aria-hidden': 'true' }, Array.from({ length: 26 }, (_, i) => h('i', { style: `--x:${Math.round(Math.cos(i * 2.4) * (60 + i * 6))}px;--y:${Math.round(Math.sin(i * 2.4) * (50 + i * 5) - 40)}px;--w:${(i % 7) * 40}ms` })))), h('div.vel', null, h('div.lees', null, kop(uit ? 'De hele zaal is verlicht' : 'De lamp is aan'), h('p', null, uit ? 'Alle lampen van ‘' + H.t + '’ branden.' : g + ' van ' + N + '.' + (v ? ' Hierna: ' + v.t + '.' : '')), vol ? h('p.uitslag', null, 'Je telefoon bewaart dit nu niet. Maak ruimte vrij, of zet privé bladeren uit.') : week()),
     h('div.onder', null, v ? h('a.knop', { href: '#les-' + v.n }, 'Nog eentje') : null, h('div.rij', null, h('a', { href: '#' }, 'Klaar voor vandaag'))))));
-  setTimeout(() => { (uit ? KLANK.hoofdstuk : KLANK.lamp)(); tril(25); }, plat() ? 0 : 500); richt();
+  setTimeout(() => { uit ? KLANK.hoofdstuk() : KLANK.lamp(); tril(25); }, plat() ? 0 : 500); richt();
 }
 
 /* ---------- Deel een citaat als plaatje ---------- */
@@ -192,14 +201,14 @@ function quiz() {
   const lijst = hussel(gedaan()).slice(0, 5); let nr = 0, goed = 0;
   if (lijst.length < 3) return location.replace('#quizkeuze');
   const door = () => speel(lijst[nr], { quiz: true, nr, van: lijst.length, klaar: ja => { if (ja) goed++; if (++nr < lijst.length) { haalVast(lijst[nr + 1]); door(); return richt(); } uitslag(); } });
-  const uitslag = () => { const d = DOEK(lijst[lijst.length - 1].img, '', { vloed: 1, hoog: .78, zoom: 1.04 }), alles = goed === lijst.length; (goed >= lijst.length / 2 ? KLANK.lamp : KLANK.mis)();
+  const uitslag = () => { const d = DOEK(lijst[lijst.length - 1].img, '', { vloed: 1, hoog: .78, zoom: 1.04 }), alles = goed === lijst.length; goed >= lijst.length / 2 ? KLANK.lamp() : KLANK.mis(); KLANK.licht(1);
     zet(h('div.scherm.welkom', null, h('div.beeld', null, d.el), h('div.groet', null, kop(goed + ' van de ' + lijst.length + ' goed'), h('p', null, alles ? 'Alles onthouden. Vertel er vandaag eentje door.' : goed >= lijst.length / 2 ? 'Mooi. Wat je miste, komt vanzelf terug.' : 'Geeft niet. Door het nog eens te zien, blijft het hangen.'), knop('Nog een keer', () => { quiz(); richt(); }), h('div.rij', null, h('a', { href: '#quizkeuze' }, 'Klaar'))))); richt(); };
   haalVast(lijst[1]); door();
 }
 
 function quizkeuze() {
-  const g = gedaan(), l = g[Math.floor(Math.random() * g.length)] || volgende();
-  blad('quiz', 'Quiz', null, h('div.midden', null, h('div.groot', null, h('img', { src: klein(l), alt: '' })), g.length < 3 ? [h('h2', null, 'Nog even verzamelen'), h('p', null, 'Lees ' + (3 - g.length) + (3 - g.length === 1 ? ' verhaal' : ' verhalen') + ', dan kun je hier jezelf testen.'), h('a.knop', { href: '#les-' + volgende().n }, 'Lees er een')]
+  const g = gedaan(), l = g[Math.floor(Math.random() * g.length)] || volgende(), weinig = g.length < 3;
+  blad('quiz', 'Quiz', null, h('div.kamer', null, h('span.gloed', { 'aria-hidden': 'true' }), h('span.werk' + (weinig ? '.kleed' : ''), null, weinig ? null : h('img', { src: klein(l), alt: '' }), h('span.lampje', { 'aria-hidden': 'true' })), weinig ? [h('h2', null, 'Nog even verzamelen'), h('p', null, 'Lees ' + (g.length ? 'nog ' : '') + (3 - g.length) + (3 - g.length === 1 ? ' verhaal' : ' verhalen') + ', dan kun je hier jezelf testen.'), h('a.knop', { href: '#les-' + volgende().n }, 'Lees er een')]
     : [h('h2', null, 'Weet je het nog?'), h('p', null, Math.min(5, g.length) + ' vragen over wat je al gelezen hebt.'), h('a.knop', { href: '#quiz' }, 'Start de quiz')]));
 }
 
@@ -207,16 +216,16 @@ function quizkeuze() {
 function citaten() {
   const g = gedaan(), k = kaart(); g.sort((a, b) => k['les-' + b.n].localeCompare(k['les-' + a.n]) || WERK.indexOf(b) - WERK.indexOf(a));
   blad('citaten', 'Citaten', g.length || null, g.length ? h('ul.citaten', null, g.map(l => { const uit = h('span', null, 'Kopieer');
-    return h('li', null, h('p.citaat' + (l.q.length > 95 ? '.lang' : ''), null, net(l.q)), h('p.waar', null, l.qw), h('div.rij', null, h('button', { type: 'button', 'aria-live': 'polite', onclick: async () => { const t = net(l.q) + ' ' + l.qw; try { await navigator.clipboard.writeText(t); uit.textContent = 'Gekopieerd'; } catch (e) { uit.textContent = 'Kopiëren lukt hier niet'; } setTimeout(() => { uit.textContent = 'Kopieer'; }, 1800); } }, uit), h('button', { type: 'button', onclick: e => deel(l, e.currentTarget) }, 'Deel'), h('a', { href: '#les-' + l.n }, 'Het verhaal'))); }))
-    : h('div.midden', null, h('h2', null, 'Hier komen je citaten'), h('p', null, 'Bij elk verhaal krijg je er een, om zelf te gebruiken.'), h('a.knop', { href: '#les-' + volgende().n }, 'Lees het eerste verhaal')));
+    return h('li', null, h('a.bij', { href: '#les-' + l.n }, h('img', { src: klein(l), alt: '', loading: 'lazy' }), h('span', null, h('span.sr', null, 'Lees het verhaal: '), l.t)), h('p.citaat' + (l.q.length > 95 ? '.lang' : ''), null, net(l.q)), h('p.waar', null, l.qw), h('div.rij', null, h('button', { type: 'button', 'aria-live': 'polite', onclick: async () => { const t = net(l.q) + ' ' + l.qw; try { await navigator.clipboard.writeText(t); uit.textContent = 'Gekopieerd'; } catch (e) { uit.textContent = 'Kopiëren lukt hier niet'; } setTimeout(() => { uit.textContent = 'Kopieer'; }, 1800); } }, uit), h('button', { type: 'button', onclick: e => deel(l, e.currentTarget) }, 'Deel als plaatje'))); }))
+    : h('div.kamer', null, h('span.gloed', { 'aria-hidden': 'true' }), h('span.werk.kleed', null, h('span.lampje', { 'aria-hidden': 'true' })), h('h2', null, 'Hier komen je citaten'), h('p', null, 'Bij elk verhaal krijg je er een, om zelf te gebruiken.'), h('a.knop', { href: '#les-' + volgende().n }, 'Lees het eerste verhaal')));
 }
 
 /* ---------- Ik: hoever je bent, en al je schilderijen ---------- */
 function ik() {
   const g = gedaan(), v = volgende(), r = reeks();
-  const pagina = [h('div.cijfers', null, h('p', null, h('b', null, String(g.length)), 'van ' + N + ' verhalen'), h('p', null, h('b', null, String(r)), r === 1 ? 'dag op rij' : 'dagen op rij'), h('p', null, h('b', null, String(v ? v.h + 1 : window.KORT.length)), 'van ' + window.KORT.length + ' hoofdstukken')), week(),
-    h('h2', null, 'Mijn schilderijen'), g.length ? h('ul.tegels', null, g.map(l => h('li', null, h('a', { href: '#les-' + l.n }, h('img', { src: klein(l), alt: l.t, loading: 'lazy' }))))) : h('p', null, 'Hier hangt straks elk schilderij waarvan de lamp brandt.'),
-    h('div.meer', null, h('button', { type: 'button', 'aria-pressed': String(geluid), onclick: e => { geluid = !geluid; try { localStorage.setItem(AAN, geluid ? 'aan' : 'uit'); } catch (x) { /* niets */ } e.currentTarget.textContent = 'Geluid staat ' + (geluid ? 'aan' : 'uit'); e.currentTarget.setAttribute('aria-pressed', String(geluid)); KLANK.goed(); } }, 'Geluid staat ' + (geluid ? 'aan' : 'uit')), !los && (appel || vraagOp) && h('button', { type: 'button', onclick: () => tip(app.firstChild) }, 'Zet op beginscherm'), h('button', { type: 'button', onclick: () => codeVel(app.firstChild) }, 'Voortgang overnemen'), h('a', { href: '../' }, 'Naar het grote museum'))];
+  const pagina = [h('div.vitrine', null, h('span.gloed', { 'aria-hidden': 'true' }), h('span.lampje', { 'aria-hidden': 'true' }), h('div.kast', null, h('div.cijfers', null, h('p', null, h('b', null, String(g.length)), 'van ' + N + ' verhalen'), h('p', null, h('b', null, String(r)), r === 1 ? 'dag op rij' : 'dagen op rij'), h('p', null, h('b', null, String(v ? v.h + 1 : window.KORT.length)), 'van ' + window.KORT.length + ' zalen')), week())),
+    h('div.salon', null, h('h2', null, 'Mijn schilderijen'), g.length ? h('ul.tegels', null, g.map(l => h('li', null, h('a', { href: '#les-' + l.n }, h('img', { src: klein(l), alt: l.t, loading: 'lazy' }))))) : h('p', null, 'Hier hangt straks elk schilderij waarvan de lamp brandt.')),
+    h('div.plint', { 'aria-hidden': 'true' }), h('div.meer', null, h('button', { type: 'button', 'aria-pressed': String(geluid), onclick: e => { geluid = !geluid; try { localStorage.setItem(AAN, geluid ? 'aan' : 'uit'); } catch (x) { /* niets */ } e.currentTarget.textContent = 'Geluid staat ' + (geluid ? 'aan' : 'uit'); e.currentTarget.setAttribute('aria-pressed', String(geluid)); KLANK.aan(geluid); if (geluid) KLANK.lamp(); } }, 'Geluid staat ' + (geluid ? 'aan' : 'uit')), !los && (appel || vraagOp) && h('button', { type: 'button', onclick: () => tip(app.firstChild) }, 'Zet op beginscherm'), h('button', { type: 'button', onclick: () => codeVel(app.firstChild) }, 'Voortgang overnemen'), h('a', { href: '../' }, 'Naar het grote museum'))];
   blad('ik', 'Ik', null, pagina);
 }
 
@@ -235,8 +244,12 @@ function tip(s) {
 /* ---------- Welke pagina ---------- */
 let eerste = true; history.scrollRestoration = 'manual';
 function toon() { if (!eerste && document.startViewTransition && !plat() && !document.hidden) { const t = document.startViewTransition(maakToon); [t.ready, t.finished, t.updateCallbackDone].forEach(p => p.catch(() => {})); } else maakToon(); }
-function maakToon() { const p = location.hash.slice(1), m = /^les-(\d+)$/.exec(p); if (m) les(+m[1]); else if (p === 'ik') ik(); else if (p === 'citaten') citaten(); else if (p === 'quizkeuze') quizkeuze(); else if (p === 'quiz') quiz(); else if (gedaan().length) pad(); else welkom(); if (!eerste) richt(); eerste = false; }
+function maakToon() { const p = location.hash.slice(1), m = /^les-(\d+)$/.exec(p); if (!m && p !== 'quiz') vorige = '#' + p; if (m) les(+m[1]); else if (p === 'ik') ik(); else if (p === 'citaten') citaten(); else if (p === 'quizkeuze') quizkeuze(); else if (p === 'quiz') quiz(); else if (gedaan().length) pad(); else welkom(); if (!eerste) richt(); eerste = false; }
 addEventListener('hashchange', toon);
+// Uitleg sluit ook met Escape, en daarna sta je weer waar je was
+let terugNaar = null; addEventListener('click', e => { if (!app.querySelector('.tip')) terugNaar = e.target.closest && e.target.closest('button'); }, true);
+new MutationObserver(x => { if (x.some(m => [...m.removedNodes].some(n => n.classList && n.classList.contains('tip'))) && terugNaar && terugNaar.isConnected) terugNaar.focus({ preventScroll: true }); }).observe(app, { childList: true, subtree: true });
+addEventListener('keydown', e => { const t = app.querySelector('.tip'); if (e.key === 'Escape' && t) t.remove(); });
 let laatsteDag = dag(); addEventListener('visibilitychange', () => { if (!document.hidden && dag() !== laatsteDag) { laatsteDag = dag(); if (!location.hash.slice(1)) toon(); } });
 toon();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(() => haalVast(volgende())).catch(() => {}));

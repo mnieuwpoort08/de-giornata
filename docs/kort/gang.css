@@ -1,0 +1,120 @@
+/* Giornata Kort: de lange gang en de tabbladen. Wordt na kort.css geladen.
+   Eén lichtbron van boven. Alles op de wand rekent in --u, een kwart van de breedte: het damast (1u bij 1,5u) en de rijen (veelvouden van 1,5u) lopen daardoor altijd door. */
+:root { --u: calc(min(100vw, 520px) / 4); --messing: repeating-linear-gradient(90deg, rgba(255, 250, 225, .055) 0 1px, transparent 1px 3px), linear-gradient(#ecd093, #cfa75d 48%, #b38944); --gravure: #211404; --lijstwerk: linear-gradient(#3c2817, #1b110a 7px, #5a3d23 8px, #20140b 13px, rgba(0, 0, 0, .5) 13px, transparent 26px); }
+
+/* De zalen: --w wand in het licht, --d wand in het donker, --vd de donkere wand van de zaal ervoor */
+.zaal:nth-child(1) { --w: #31594a; --d: #172620; --zw: #0e1612; --vd: #101613; }
+.zaal:nth-child(2) { --w: #29456b; --d: #141f2b; --zw: #0d1317; --vd: #172620; }
+.zaal:nth-child(3) { --w: #6e2f2a; --d: #2b1815; --zw: #16110e; --vd: #141f2b; }
+.zaal:nth-child(4) { --w: #745522; --d: #2d2512; --zw: #17150d; --vd: #2b1815; }
+.zaal:nth-child(5) { --w: #533056; --d: #221824; --zw: #131114; --vd: #2d2512; }
+.zaal:nth-child(6) { --w: #205659; --d: #112525; --zw: #0c1614; --vd: #221824; }
+.zaal:nth-child(7) { --w: #80462c; --d: #312016; --zw: #18140e; --vd: #112525; }
+.zaal:nth-child(8) { --w: #525a2c; --d: #222716; --zw: #12160e; --vd: #312016; }
+.zaal:nth-child(9) { --w: #66263a; --d: #29151a; --zw: #150f10; --vd: #222716; }
+.zaal:nth-child(10) { --w: #1f5070; --d: #10232d; --zw: #0c1517; --vd: #29151a; }
+.zaal:nth-child(11) { --w: #624a34; --d: #272118; --zw: #15140f; --vd: #10232d; }
+.zaal:nth-child(12) { --w: #2f3b72; --d: #161c2d; --zw: #0e1218; --vd: #272118; }
+.zaal:nth-child(13) { --w: #48614f; --d: #1e2921; --zw: #111713; --vd: #161c2d; }
+.zaal:nth-child(14) { --w: #434b5a; --d: #1d2125; --zw: #111414; --vd: #1e2921; }
+
+/* ---------- Kop, tabs en dok ---------- */
+.app { background: #0a0e0c; }
+.kop { min-height: calc(58px + var(--boven)); padding: calc(13px + var(--boven)) 20px 11px; background: #0b100e; box-shadow: inset 0 -1px 0 #5d4522, 0 1px 0 #000, 0 10px 18px rgba(0, 0, 0, .5); }
+.kop h1 { font-size: 1.75rem; line-height: 1.2; } .kop span { font-size: 1.0625rem; }
+.inhoud { padding-inline: 0; } .inhoud.metdok { padding-bottom: 0; } .inhoud { padding-bottom: calc(62px + var(--onder)); }
+.tabs { background: #0b100e; border-top: 0; box-shadow: inset 0 1px 0 #5d4522, 0 -1px 0 #000, 0 -10px 18px rgba(0, 0, 0, .45); }
+.tabs a { position: relative; min-height: 62px; padding: 9px 2px 8px; color: #b9b59f; } .tabs svg { stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.tabs a[aria-current] { color: #f3d999; } .tabs a[aria-current] svg { filter: none; }
+.tabs a[aria-current]::before { content: ""; position: absolute; top: -2px; left: 50%; width: 36px; height: 5px; margin-left: -18px; background: linear-gradient(#f7dfa5, #a67a35); box-shadow: 0 1px 0 #fff0c4; }
+.tabs a[aria-current]::after { content: ""; position: absolute; inset: 3px 0 0; background: radial-gradient(44% 88% at 50% 0, rgba(255, 220, 145, .26), transparent); pointer-events: none; }
+:is(.app, .scherm, .tip) .knop { display: grid; place-items: center; min-height: 58px; background: radial-gradient(circle at 13px 50%, #5f4316 0 2.5px, transparent 3.2px), radial-gradient(circle at calc(100% - 13px) 50%, #5f4316 0 2.5px, transparent 3.2px), var(--messing); color: var(--gravure); font: 400 1.4375rem/1.2 var(--groot); text-shadow: 0 1px 0 rgba(255, 244, 210, .5); box-shadow: inset 0 1px 0 #fff0c4, inset 0 -1px 0 #7b5722, 0 1px 0 #3d280b, 0 8px 18px rgba(0, 0, 0, .55); }
+:is(.app, .scherm, .tip) .knop:active { transform: translateY(1px); background: var(--messing); }
+.dok { bottom: calc(62px + var(--onder)); padding: 44px 20px 14px; background: linear-gradient(transparent, rgba(8, 11, 9, .82) 54px, #0a0e0c); }
+
+/* ---------- Bouwstenen: gloed op de wand, lijst, lampje, naamplaatje ---------- */
+.gloed { position: absolute; z-index: -1; pointer-events: none; background: radial-gradient(38% 34% at 50% 34%, rgba(255, 214, 138, .30), transparent), url(beeld/damast.svg) 0 0 / var(--u) calc(var(--u) * 1.5), var(--w); -webkit-mask-image: var(--schijn); mask-image: var(--schijn); --schijn: radial-gradient(48% 41% at 50% 42%, #000 10%, rgba(0, 0, 0, .6) 42%, rgba(0, 0, 0, .18) 74%, transparent); }
+.gloed::before { content: ""; position: absolute; inset: 0; background: var(--w); opacity: .84; }
+.app .werk { --r: 13px; position: relative; display: block; aspect-ratio: 5/4; border: var(--r) solid transparent; border-image: url(beeld/lijst.webp) 96 round; background: #080b0a content-box; box-shadow: 0 2px 3px rgba(0, 0, 0, .7), 0 12px 16px -2px rgba(0, 0, 0, .6), 0 26px 34px rgba(0, 0, 0, .38); }
+.app .werk img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.app .werk::before { content: none; }
+.app .werk::after { content: ""; position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; background: linear-gradient(rgba(255, 222, 150, .16), transparent 45%); box-shadow: inset 0 5px 7px -2px rgba(0, 0, 0, .75), inset 0 0 0 1px rgba(20, 11, 2, .8); pointer-events: none; animation: none; }
+.lampje { --l: 72px; position: absolute; z-index: 2; left: 50%; top: calc(var(--l) * -.325 - var(--r, 0px) + 2px); width: var(--l); height: calc(var(--l) * .325); margin-left: calc(var(--l) / -2); background: url(beeld/lamp.svg) center / 100% 100%; pointer-events: none; }
+.lampje::before { content: ""; position: absolute; left: 7%; right: 7%; top: 47%; height: 2px; background: #fff6d8; }
+.lampje::after { content: ""; position: absolute; left: -30%; right: -30%; top: 55%; height: calc(var(--l) * .8); background: radial-gradient(52% 100% at 50% 0, rgba(255, 233, 172, .6), rgba(255, 214, 138, .2) 42%, transparent); -webkit-clip-path: polygon(23% 0, 77% 0, 100% 100%, 0 100%); clip-path: polygon(23% 0, 77% 0, 100% 100%, 0 100%); }
+.naam b, .kamer h2, .salon h2 { display: block; width: fit-content; max-width: 100%; margin-inline: auto; padding: 6px 12px 5px; background: var(--messing); color: var(--gravure); font: 400 1rem/1.2 var(--tekst); text-align: center; text-wrap: balance; text-shadow: 0 1px 0 rgba(255, 244, 210, .45); box-shadow: inset 0 1px 0 rgba(255, 246, 214, .8), inset 0 0 0 1px rgba(96, 65, 22, .45), 0 1px 0 #35220a, 0 4px 7px rgba(0, 0, 0, .55); }
+
+/* ---------- De deur naar een zaal, in de wand van de zaal ervoor ---------- */
+.zaal { position: relative; background: var(--d); overflow: hidden; } .lui { content-visibility: auto; }
+.hoofdstuk, section:first-child .hoofdstuk { --vloer: calc(var(--u) * .62); position: relative; padding: calc(var(--u) * .62) calc(var(--u) * .36) var(--vloer); background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .25)), var(--vd); }
+.hoofdstuk::before, .einde::before, .kamer::before { content: ""; position: absolute; inset: auto 0 var(--vloer); height: calc(var(--u) * 1.05); background: linear-gradient(rgba(0, 0, 0, .12), rgba(0, 0, 0, .4)), url(beeld/lambris.webp) 50% 0 / auto 100%; }
+.hoofdstuk::after, .einde::after, .kamer::after { content: ""; position: absolute; inset: auto 0 0; height: var(--vloer); background: radial-gradient(46% 105% at 50% 0, rgba(255, 206, 128, .34), transparent), url(beeld/vloer.webp) 50% 0 / 100% 100%; box-shadow: inset 0 5px 6px -3px #000; }
+.dicht .hoofdstuk::after { background: linear-gradient(rgba(0, 0, 0, .35), rgba(0, 0, 0, .35)), url(beeld/vloer.webp) 50% 0 / 100% 100%; }
+.deur { position: relative; z-index: 1; border: 18px solid transparent; border-bottom: 0; border-image: url(beeld/deur.webp) 72 / 18px 18px 0 stretch; box-shadow: 0 0 22px rgba(0, 0, 0, .55); }
+.deur::before { content: ""; position: absolute; inset: -30px -26px auto; height: 13px; background: linear-gradient(#8a6440, #50351f 30%, #2c1b0f 62%, #6b4a2c 70%, #20130a); box-shadow: 0 5px 8px rgba(0, 0, 0, .55); }
+.app .opschrift { position: absolute; z-index: 2; top: -41px; left: 50%; width: max-content; max-width: none; margin: 0; padding: 4px 16px 3px; transform: translateX(-50%); font: italic 400 1rem/1.3 var(--tekst); color: var(--gravure); background: var(--messing); box-shadow: inset 0 1px 0 rgba(255, 246, 214, .8), 0 1px 0 #35220a, 0 4px 7px rgba(0, 0, 0, .55); }
+.opening { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; min-height: calc(var(--u) * 2.9); padding: 34px 14px 74px; background: radial-gradient(70% 62% at 50% 16%, rgba(255, 214, 138, .16), transparent), linear-gradient(rgba(0, 0, 0, .12), rgba(0, 0, 0, .28) 40%, rgba(0, 0, 0, .5)), var(--w); box-shadow: inset 12px 0 14px -8px rgba(0, 0, 0, .8), inset -12px 0 14px -8px rgba(0, 0, 0, .8), inset 0 12px 14px -8px rgba(0, 0, 0, .8); }
+.opening::before { content: ""; position: absolute; z-index: -1; inset: 0; background: url(beeld/damast.svg) 50% 0 / calc(var(--u) * .6) auto; opacity: .11; -webkit-mask-image: linear-gradient(#000, transparent 82%); mask-image: linear-gradient(#000, transparent 82%); }
+.opening::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 58px; background: linear-gradient(rgba(0, 0, 0, .3), rgba(0, 0, 0, .3)) 0 0 / 100% 34px no-repeat, url(beeld/lambris.webp) 50% 0 / auto 34px repeat-x, radial-gradient(60% 100% at 50% 50%, rgba(255, 206, 128, .3), transparent), url(beeld/vloer.webp) 50% 100% / 150% 24px no-repeat; }
+.hoofdstuk h2 { font-size: 2.125rem; line-height: 1.08; color: #fbf3df; } .hoofdstuk .opening p { text-wrap: balance; margin-top: 12px; font-size: 1.0625rem; line-height: 1.45; color: #e9e0c8; }
+.lampjes { gap: 9px; margin-top: 18px; flex-wrap: wrap; } .lampjes i { width: 9px; height: 9px; border-color: rgba(246, 239, 220, .55); background: rgba(0, 0, 0, .35); } .lampjes i.aan { box-shadow: 0 0 9px 2px rgba(255, 214, 130, .55); }
+.dicht .opening { min-height: calc(var(--u) * 2.2); background: linear-gradient(transparent, rgba(0, 0, 0, .5)), var(--zw); } .dicht .opening::before { opacity: .025; } .dicht .opening::after { opacity: .3; } .dicht .hoofdstuk h2 { color: #a9a58f; } .dicht .lampjes i { border-color: #66645a; }
+
+/* ---------- De wand ---------- */
+.gang { position: relative; z-index: 0; display: grid; grid-template-columns: 1fr 1fr; padding: calc(var(--u) * 1.125) 0 calc(var(--u) * .375); background: var(--lijstwerk), linear-gradient(rgba(0, 0, 0, .55), transparent calc(var(--u) * .7)); }
+.gang li { position: relative; min-width: 0; min-height: calc(var(--u) * 3); } .gang .solo, .gang .nu { grid-column: 1 / -1; min-height: calc(var(--u) * 4.5); }
+.gang li > a, .gang li > div { position: static; display: block; padding: 0 calc(var(--u) * .17); height: 100%; }
+.gang .werk { width: 100%; } .gang .solo .werk { --r: 19px; width: calc(var(--u) * 3.2); margin-inline: auto; } .solo .lampje { --l: 116px; }
+.gang .naam { position: relative; z-index: 1; display: block; margin-top: 13px; text-align: center; } .solo .naam b { font-size: 1.125rem; padding: 7px 16px 6px; }
+.gang .gloed { left: calc(var(--u) * -1); width: calc(var(--u) * 4); top: calc(var(--u) * -1.125); height: calc(var(--u) * 4.5); }
+.gang .solo .gloed, .gang .nu .gloed { left: 0; height: calc(var(--u) * 6); }
+.solo .gloed, .nu .gloed { --schijn: radial-gradient(56% 42% at 50% 42%, #000 40%, rgba(0, 0, 0, .55) 68%, rgba(0, 0, 0, .14) 88%, transparent); } .nu .gloed::before { opacity: .8; }
+.gang a:active .werk { transform: translateY(1px); }
+
+/* Nog donker: een kleed over de lijst */
+.gang .later { min-height: 0; padding-bottom: calc(var(--u) * .42); } .gang .later.solo { min-height: 0; padding-bottom: calc(var(--u) * .5); } .later.solo .werk { width: calc(var(--u) * 2.7); }
+.later .werk, .werk.kleed { border-color: transparent; border-image: url(beeld/lijst-uit.webp) 96 round; box-shadow: 0 10px 18px rgba(0, 0, 0, .5); }
+.app .later .werk::after, .app .werk.kleed::after { inset: calc(var(--r) * -1 - 2.5%) calc(var(--r) * -1 - 3.5%) calc(var(--r) * -1 - 9%); background: url(beeld/kleed-1.webp) center / 100% 100%; box-shadow: none; } .app .later:nth-child(3n+1) .werk::after { background-image: url(beeld/kleed-2.webp); } .app .later:nth-child(4n) .werk::after { transform: scaleX(-1); }
+.later .naam { padding-top: 4px; } .later .naam b { color: #d3c59b; background: linear-gradient(#352c1c, #241d12); text-shadow: 0 -1px 0 #000; box-shadow: inset 0 1px 0 #5b4b2e, 0 3px 6px rgba(0, 0, 0, .45); }
+
+/* Het werk van vandaag */
+.gang .nu { margin: 0; padding-bottom: calc(var(--u) * .5); } .gang .nu > a { padding: 0 calc(var(--u) * .2); }
+.gang .nu:not(:first-child) { margin-top: calc(var(--u) * .375); }
+.nu .werk { --r: 25px; border-width: var(--r); width: 100%; } .nu .lampje { --l: 158px; }
+.nu .werk img { filter: none; opacity: .56; animation: dooft 5.2s infinite; } .nu .gloed, .nu .lampje::after, .nu .lampje::before { animation: hapert 5.2s infinite; }
+@keyframes hapert { 0%, 41%, 45%, 47.5%, 100% { opacity: 1; } 42.5% { opacity: .35; } 46.2% { opacity: .6; } } @keyframes dooft { 0%, 41%, 45%, 47.5%, 100% { opacity: .56; } 42.5% { opacity: .22; } 46.2% { opacity: .38; } }
+.nu .doek, .nu .doek canvas { touch-action: pan-y; }
+.nu .naam { padding: 0; margin-top: 20px; } .nu .naam b { font: 400 1.75rem/1.12 var(--groot); padding: 10px 22px 8px; } .nu .naam i { margin: 0 0 10px; font-size: 1.125rem; color: #f3d999; } .nu .naam span { margin-top: 16px; text-wrap: pretty; }
+
+/* Het einde van de gang */
+.einde { --vloer: calc(150px + var(--onder)); position: relative; height: calc(var(--u) * 1.4 + var(--vloer)); background: #1d2125; } .einde.vol { --vloer: calc(130px + var(--onder)); margin-bottom: calc(-62px - var(--onder)); display: grid; justify-items: center; align-items: start; height: calc(var(--u) * 1.8 + var(--vloer)); padding-top: calc(var(--u) * .2); }
+.einde p { font-style: italic; color: #f3d999; } .metdok .einde::after { background: url(beeld/vloer.webp) 50% 0 / 100% 100%; }
+
+/* ---------- Quiz, en lege tabbladen: één kamer ---------- */
+.kamer { --w: #205659; --vloer: calc(var(--u) * .5 + 62px + var(--onder)); position: relative; z-index: 0; display: flex; flex-direction: column; align-items: center; text-align: center; min-height: calc(100vh - 58px - var(--boven)); min-height: calc(100dvh - 58px - var(--boven)); margin-bottom: calc(-62px - var(--onder)); padding: calc(var(--u) * .78) 20px calc(var(--vloer) + var(--u) * 1.05 + 20px); background: #0d1e1f; overflow: hidden; }
+.kamer .gloed { inset: calc(var(--u) * -.4) 0 auto; height: calc(var(--u) * 6); } .kamer .werk { --r: 22px; width: calc(var(--u) * 3.1); } .kamer .lampje { --l: 138px; }
+.kamer h2, .kamer p { position: relative; z-index: 1; } .kamer h2 { margin-top: 24px; font: 400 1.75rem/1.12 var(--groot); padding: 10px 22px 8px; } .kamer p { margin: 16px 0 14px; text-wrap: balance; max-width: 32ch; } .kamer .knop { margin-top: auto; }
+
+/* ---------- Citaten: kaarten uit de catalogus ---------- */
+.citaten { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 24px 14px 30px; background: radial-gradient(90% 420px at 50% 0, rgba(255, 214, 138, .13), transparent), #1a100a; }
+.citaten li, .citaten li:last-child { content-visibility: auto; contain-intrinsic-block-size: auto 330px; padding: 14px 16px 4px; color: #21170b; background: linear-gradient(rgba(255, 250, 232, .5), transparent 90px), linear-gradient(#e6d7b3, #d5c194); border: 0; box-shadow: inset 0 1px 0 #fffbe9, 0 1px 0 #6d5a37; }
+.citaten .bij { display: flex; align-items: center; gap: 14px; min-height: 62px; padding-bottom: 12px; border-bottom: 3px double #96442f; text-decoration: none; font-size: 1.0625rem; line-height: 1.3; } .citaten .bij img { flex: none; width: 70px; aspect-ratio: 5/4; object-fit: cover; box-shadow: 0 0 0 1px #6d5a37; }
+.citaten .citaat { margin-top: 16px; font-size: 1.875rem; line-height: 1.18; } .citaten .citaat.lang { font-size: 1.5rem; line-height: 1.26; } .citaten .waar { margin-top: 10px; color: #6b2c1c; } .citaten .rij { margin-top: 8px; }
+
+/* ---------- Ik: een vitrine en een salonwand ---------- */
+.vitrine { --w: #31594a; position: relative; z-index: 0; padding: 62px 14px 42px; background: #111f1a; overflow: hidden; } .vitrine .gloed { left: 0; right: 0; top: calc(var(--u) * -.6); height: calc(var(--u) * 6); } .vitrine > .lampje { --l: 130px; top: 22px; }
+.kast { border: 18px solid transparent; border-image: url(beeld/deur.webp) 72 / 18px stretch; background: radial-gradient(75% 90% at 50% 0, rgba(255, 206, 128, .24), transparent), linear-gradient(#5a2226, #2a0f13) padding-box; box-shadow: 0 14px 24px rgba(0, 0, 0, .55); }
+.kast .cijfers { gap: 6px; padding: 26px 8px 16px; text-align: center; } .cijfers b { text-shadow: 0 1px 0 #fff0c4, 0 2px 0 #7b5722, 0 7px 8px rgba(0, 0, 0, .6); color: #ecca86; } .cijfers p { color: #eadfc6; } .cijfers b { margin-bottom: 6px; }
+.kast .week { margin: 0; padding: 20px 6px 14px; border-top: 5px solid #3a2616; box-shadow: inset 0 9px 9px -6px rgba(0, 0, 0, .7), 0 -1px 0 #8a6440; }
+.week { color: #cfc5ab; } .week li { position: relative; padding-top: 4px; } .week li::before, .week li.ja::before { position: relative; z-index: 1; width: 28px; height: 8px; margin-bottom: 14px; border: 0; border-radius: 1px; background: linear-gradient(#6f5a35, #3a2c15); box-shadow: 0 1px 0 #1a1107; } .week li.ja::before { background: linear-gradient(#f7dfa5, #a67a35); box-shadow: 0 2px 0 #fff3cf; } .week li.ja::after { content: ""; position: absolute; inset: 13px -3px -6px; background: radial-gradient(50% 100% at 50% 0, rgba(255, 228, 160, .55), rgba(255, 214, 138, .16) 55%, transparent); }
+.salon { position: relative; z-index: 0; padding: 48px 16px 40px; background: var(--lijstwerk), linear-gradient(rgba(12, 26, 21, .3), rgba(12, 22, 18, .9) 460px), #31594a; } .salon::before { content: ""; position: absolute; z-index: -1; inset: 0; background: url(beeld/damast.svg) 0 0 / var(--u) auto; opacity: .09; -webkit-mask-image: linear-gradient(#000, transparent 420px); mask-image: linear-gradient(#000, transparent 420px); }
+.salon h2 { font: 400 1.5rem/1.15 var(--groot); padding: 9px 20px 7px; } .salon p { margin-top: 18px; text-wrap: balance; text-align: center; }
+.tegels { gap: 18px 12px; margin-top: 26px; } .tegels a { border: 9px solid transparent; border-image: url(beeld/lijst.webp) 96 round; box-shadow: 0 2px 3px rgba(0, 0, 0, .6), 0 9px 13px rgba(0, 0, 0, .5); }
+.plint { height: 104px; background: linear-gradient(rgba(0, 0, 0, .1), rgba(0, 0, 0, .35)), url(beeld/lambris.webp) 50% 0 / auto 100%; }
+.meer { margin: 0; padding: 14px 20px 34px; border: 0; background: #0d1210; } .meer > * { border-bottom-color: #4a3a20; }
+
+@media (max-height: 700px) { .gang .nu .werk { width: calc(var(--u) * 3.3); margin-inline: auto; --r: 21px; } .nu .lampje { --l: 126px; } .kamer .werk { width: calc(var(--u) * 2.3); --r: 17px; } .kamer .lampje { --l: 104px; } .kamer h2 { margin-top: 16px; font-size: 1.5rem; } .kamer p { margin: 10px 0 12px; } .kamer { padding-bottom: calc(var(--vloer) + var(--u) * .6 + 12px); --vloer: calc(var(--u) * .3 + 62px + var(--onder)); } .kamer::before { height: calc(var(--u) * .6); } }
+@media (max-width: 340px) { .hoofdstuk h2 { font-size: 1.75rem; } .nu .naam b { font-size: 1.5rem; } .naam b { padding-inline: 8px; } .nu .werk { --r: 21px; } .nu .lampje { --l: 130px; } .opening { padding-inline: 8px; } .cijfers b { font-size: 2.5rem; } .citaten .citaat { font-size: 1.625rem; } .citaten .citaat.lang { font-size: 1.3125rem; } .week li::before { width: 22px; } .hoofdstuk .opening p { font-size: 1rem; } }
+@media (max-height: 620px) { .gang .nu .werk { width: calc(var(--u) * 3); margin-inline: auto; --r: 19px; } .nu .lampje { --l: 110px; } .nu .naam { margin-top: 12px; } .nu .naam i { margin-bottom: 6px; font-size: 1rem; } .nu .naam b { padding: 7px 14px 5px; } .dok { padding: 26px 16px 10px; } :is(.app, .scherm, .tip) .knop { min-height: 52px; font-size: 1.3125rem; }
+  .kamer { padding-top: calc(var(--u) * .62); } .kamer .werk { width: calc(var(--u) * 1.95); --r: 15px; } .kamer .lampje { --l: 88px; } .kamer h2 { padding: 7px 14px 5px; } }
+@media (max-width: 340px) { .gang .naam b { text-wrap: wrap; padding-inline: 5px; } .kamer h2 { font-size: 1.375rem; } }
