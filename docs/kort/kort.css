@@ -1,0 +1,47 @@
+:root { --papier: #f1ecde; --creme: #f8f5ec; --inkt: #1f2421; --zacht: #575a50; --lijn: #cfc7b0; --groen: #1f3d31; --messing: #c9a45c; --groot: "Libre Caslon Display", "Libre Caslon Text", Georgia, serif; --tekst: "Libre Caslon Text", Georgia, serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--groen); -webkit-text-size-adjust: 100%; }
+body { font: 400 1.125rem/1.5 var(--tekst); color: var(--inkt); overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--messing); outline-offset: 3px; } h1:focus, h2:focus { outline: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Eén scherm: boven het schilderij, onder de tekst */
+.scherm { position: relative; display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 520px; margin: 0 auto; background: var(--papier); overflow: hidden; }
+.beeld { position: relative; flex: 1 1 0; min-height: 26vh; overflow: hidden; background: var(--groen); }
+.beeld img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--x, 50%) 50%; transform: scale(var(--z, 1)); transition: object-position 1.4s cubic-bezier(.3, 0, .2, 1), transform 1.4s cubic-bezier(.3, 0, .2, 1); }
+.beeld.kijk img { animation: kijk 16s ease-in-out infinite alternate; }
+@keyframes kijk { from { object-position: 22% 50%; } to { object-position: 78% 50%; } }
+.beeld::after { content: ""; position: absolute; inset: 0 0 auto; height: calc(90px + env(safe-area-inset-top)); background: linear-gradient(rgba(10, 20, 15, .62), transparent); pointer-events: none; }
+.vel { position: relative; flex: 0 0 auto; max-height: 74%; display: flex; flex-direction: column; border-top: 3px solid var(--messing); background: var(--papier); }
+.lees { overflow-y: auto; padding: 24px 24px 8px; }
+.onder { padding: 12px 24px calc(18px + env(safe-area-inset-bottom)); }
+h1, h2 { font: 400 2rem/1.12 var(--groot); text-wrap: balance; } h2 { font-size: 1.5rem; line-height: 1.2; }
+.waar { font-style: italic; font-size: 1rem; color: var(--zacht); margin-top: 6px; } .lees p + p, h1 + p, h2 + p { margin-top: 12px; } h1 + .waar { margin-top: 6px; }
+.knop { display: block; width: 100%; min-height: 56px; padding: 14px 18px; background: var(--groen); color: #f8f5ec; text-align: center; text-decoration: none; font-size: 1.1875rem; line-height: 1.4; } .knop:active { background: #16302a; }
+.rij { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; } .rij > * { min-height: 48px; padding: 12px 0; font-size: 1.0625rem; line-height: 24px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; } .rij > :only-child { margin: 0 auto; }
+
+/* Voortgang bovenin een les */
+.balk { position: absolute; z-index: 2; inset: calc(12px + env(safe-area-inset-top)) 12px auto; display: flex; align-items: center; gap: 5px; } .balk i { flex: 1; height: 3px; background: rgba(255, 255, 255, .4); } .balk i.vol { background: #fff; }
+.sluit { flex: none; width: 48px; height: 48px; margin: -8px -10px -8px 0; position: relative; } .sluit::before, .sluit::after { content: ""; position: absolute; left: 14px; top: 23px; width: 20px; height: 2px; background: #fff; transform: rotate(45deg); } .sluit::after { transform: rotate(-45deg); }
+.keuzes { display: grid; gap: 10px; } .keuze { min-height: 56px; padding: 12px 16px; text-align: left; line-height: 1.35; background: var(--creme); border: 1px solid var(--inkt); } .keuze:active { background: #e4dcc4; }
+.vraag { font-weight: 700; } .uitslag { font-style: italic; color: var(--zacht); }
+.citaat { font: 400 1.625rem/1.28 var(--groot); text-wrap: pretty; } .citaat.lang { font-size: 1.3125rem; } .onthoud { padding-top: 14px; border-top: 1px solid var(--lijn); } .onthoud b { display: block; font-size: 1rem; font-weight: 400; font-style: italic; color: var(--zacht); }
+.stap { animation: op .35s ease-out; } @keyframes op { from { opacity: 0; } }
+
+/* Klaar */
+.muur { flex: 1 1 0; min-height: 30vh; display: grid; place-items: center; padding: calc(24px + env(safe-area-inset-top)) 24px 24px; background: radial-gradient(ellipse at 50% 20%, #3a6352, var(--groen) 72%); } .muur img { display: block; max-width: 100%; max-height: 100%; min-height: 0; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .5)); animation: hang .8s cubic-bezier(.2, .8, .3, 1); } @keyframes hang { from { transform: translateY(-28px); opacity: 0; } }
+
+/* Verzameling */
+.lijst { min-height: 100vh; min-height: 100dvh; max-width: 520px; margin: 0 auto; background: var(--papier); padding: calc(20px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom)); }
+.kop { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .kop a { flex: none; padding: 12px 0; min-height: 48px; font-size: 1.0625rem; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.lijst h2 { margin: 32px 0 2px; } .lijst .tel { color: var(--zacht); font-size: 1rem; margin: 0 0 12px; }
+.tegels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; list-style: none; } .tegels a, .tegels span.dicht { display: block; aspect-ratio: 5/4; background: #ddd5bf; } .tegels a.nu { outline: 2px solid var(--groen); outline-offset: 2px; display: grid; place-items: center; text-align: center; font-size: 1rem; text-decoration: none; } .tegels img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.voet { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--lijn); } .voet p { margin-top: 8px; font-size: 1rem; }
+
+/* Tip: op je beginscherm */
+.tip { position: absolute; z-index: 5; inset: auto 12px calc(12px + env(safe-area-inset-bottom)); padding: 20px; background: var(--creme); border: 1px solid var(--inkt); box-shadow: 0 12px 30px rgba(0, 0, 0, .4); } .tip .knop { margin-top: 16px; }
+@media (min-width: 560px) and (min-height: 700px) { body { display: grid; place-items: center; min-height: 100vh; } main { width: 520px; } .scherm { height: min(900px, 94vh); } }
+@media (max-height: 620px), (max-width: 340px) { body { font-size: 1rem; line-height: 1.42; } h1 { font-size: 1.625rem; } h2 { font-size: 1.3125rem; } .citaat { font-size: 1.375rem; } .citaat.lang { font-size: 1.125rem; } .keuzes { gap: 7px; } .keuze { min-height: 48px; padding: 8px 14px; } .lees { padding-inline: 18px; } .onder { padding: 10px 18px calc(12px + env(safe-area-inset-bottom)); } .knop { min-height: 50px; padding: 11px 16px; } .lees p + p, h1 + p, h2 + p { margin-top: 8px; } .lees { padding-top: 16px; } .beeld { min-height: 20vh; } .vel { max-height: 80%; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

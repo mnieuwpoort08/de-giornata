@@ -2,7 +2,7 @@
 
 Een privémuseum waarin je elke dag een klein beetje wijzer wordt. 100 korte lessen over macht, renaissance, filosofie, grote denkers, wereldrijken van Ramses tot de Berlijnse Muur, *De heerser* van Machiavelli en kunst, elk met een eigen schilderij. De lessen volgen één verhaallijn in 14 hoofdstukken, van Ramses tot nu. Je loopt in 3D door je museum en bij elk nieuw werk valt het doek.
 
-Er zijn twee versies. Ze gebruiken dezelfde lessen en schilderijen uit de map `docs`.
+Er zijn drie manieren om hem te gebruiken. Ze delen dezelfde lessen en schilderijen uit de map `docs`.
 
 ## 1. Op je eigen computer (localhost)
 
@@ -29,6 +29,14 @@ Let op: met een gratis GitHub-account moet de repository daarvoor openbaar zijn,
 Zet de app op je beginscherm via het deelmenu (iPhone) of het browsermenu (Android).
 
 In deze versie antwoordt de raadkamer niet zelf. Je kopieert je vraag en plakt die in Claude.
+
+## 3. Giornata Kort, voor onderweg
+
+**https://mnieuwpoort08.github.io/de-giornata/kort/**
+
+Elke dag één schilderij in een minuut: een korte scène, een gok, de ontknoping en één zin om te onthouden. Met een quiz over wat je al hebt. Werkt na de eerste keer ook zonder internet. Open de link op je telefoon en zet hem op je beginscherm.
+
+De korte teksten staan in `bron/kort.teksten.js`. Na een wijziging: `node bron/kort.bouw.js`.
 
 ## Goed om te weten
 
