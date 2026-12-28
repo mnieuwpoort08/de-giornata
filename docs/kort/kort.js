@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const app = document.getElementById('app'), WERK = window.KORT.flatMap((h, i) => h.w.map((l, j) => ({ ...l, h: i, j }))), N = WERK.length;
-const h = (t, p, ...k) => { const [naam, ...kl] = t.split('.'), e = document.createElement(naam); if (kl.length) e.className = kl.join(' '); for (const x in p || {}) { const v = p[x]; if (v == null || v === false) continue; if (x.startsWith('on')) e.addEventListener(x.slice(2), v); else if (x === 'style') e.style.cssText = v; else e.setAttribute(x, v === true ? '' : v); } e.append(...k.flat().filter(x => x != null && x !== false)); return e; };
+const h = (t, p, ...k) => { const [naam, ...kl] = t.split('.'), e = document.createElement(naam); if (kl.length) e.className = kl.join(' '); for (const x in p || {}) { const v = p[x]; if (v == null || v === false) continue; if (x.startsWith('on')) e.addEventListener(x.slice(2), v); else if (x === 'style') e.style.cssText = v; else e.setAttribute(x, v === true ? '' : v); } e.append(...k.flat(3).filter(x => x != null && x !== false)); return e; };
 
 /* ---------- Voortgang, zelfde bewaarplek als de grote versie ---------- */
 const LS = 'giornata'; let geheugen = null;
@@ -49,7 +49,7 @@ const telling = () => { const g = gedaan().length, r = reeks(); return g + ' van
 /* ---------- Welkom: één tik en je bent bezig ---------- */
 function welkom() {
   const l = volgende();
-  const s = h('div.scherm.welkom', null, h('img.achter', { src: '../img/masker.jpg', alt: '' }), h('div.groet', null, h('p.merk', null, 'Giornata'), kop('Elke dag een minuut. Elke dag iets wijzer.'), h('p', null, 'Honderd verhalen over macht, filosofie en grote rijken.'),
+  const s = h('div.scherm.welkom', null, h('img.achter', { src: '../img/masker.jpg', alt: '' }), h('div.groet', null, h('p.merk', null, 'Giornata'), kop('Elke dag een verhaal. Elke dag iets wijzer.'), h('p', null, 'Honderd verhalen over macht, filosofie en grote rijken.'),
     h('a.knop.licht', { href: '#les-' + l.n }, 'Begin'), h('div.rij', null, !los && (appel || vraagOp) ? h('button', { type: 'button', onclick: () => tip(s) }, 'Zet op beginscherm') : null, h('button', { type: 'button', onclick: () => codeVel(s) }, 'Ik heb een code'))));
   zet(s);
 }
@@ -89,11 +89,11 @@ function pad() {
 
 /* ---------- Eén werk: gok, ontknoping, om te onthouden ---------- */
 function speel(l, opt) {
-  let stap = 0, gok = null, bezig = false; const opties = hussel(l.o), stappen = opt.quiz ? 2 : 3;
+  let stap = 0, gok = null, bezig = false; const opties = hussel(l.o), stappen = opt.quiz ? 2 : 4;
   const img = h('img', { src: plaat(l), alt: 'Schilderij bij ' + l.t }), beeld = h('div.beeld', null, img), vel = h('div.vel', { 'aria-live': 'polite' });
   const blokjes = h('div.balk', null, Array.from({ length: opt.quiz ? opt.van : stappen }, () => h('i', { 'aria-hidden': 'true' })), h('a.sluit', { href: opt.quiz ? '#quizkeuze' : '#', 'aria-label': 'Stoppen' }));
   beeld.append(blokjes);
-  const stand = [['30%', 1.12], ['70%', 1.3], ['50%', 1]];
+  const stand = [['30%', 1.12], ['70%', 1.3], ['50%', 1], ['50%', 1]];
   function verder() { if (bezig || (stap === 0 && gok === null)) return; if (stap === stappen - 1) return opt.klaar(gok === l.o[0]); stap++; teken(true); }
   function terug() { if (stap > 0) { stap--; teken(true); } }
   function teken(beweeg) {
@@ -110,17 +110,19 @@ function speel(l, opt) {
     } else if (stap === 1) {
       const goed = gok === l.o[0];
       boven = [h('p.uitslag', null, goed ? 'Goed gegokt.' : 'Het ging anders.'), h('h2', { tabindex: -1 }, l.o[0]), h('p', null, l.r)];
-      onder = knop(opt.quiz && opt.nr === opt.van - 1 ? 'Naar de uitslag' : 'Verder', verder);
+      onder = knop(!opt.quiz ? 'Lees het hele verhaal' : opt.nr === opt.van - 1 ? 'Naar de uitslag' : 'Verder', verder);
+    } else if (stap === 2) {      // het hele verhaal, met de knop pas onder de laatste regel
+      boven = [h('h2', { tabindex: -1 }, l.t), h('p.waar', null, l.w), l.s.map(p => h('p.alinea', null, p)), h('div.onder', null, knop('Verder', verder))];
     } else {
       boven = [h('h2.citaat' + (l.q.length > 95 ? '.lang' : ''), { tabindex: -1 }, net(l.q)), h('p.waar', null, l.qw), h('p.onthoud', null, h('b', null, 'Om te onthouden'), l.m)];
       onder = knop(klaar(l.n) ? 'Klaar' : 'Hang het op', verder);
     }
-    vel.replaceChildren(h('div.lees.stap', null, boven), h('div.onder', null, onder));
+    s.classList.toggle('lang', stap === 2); vel.replaceChildren(h('div.lees.stap', null, boven), onder ? h('div.onder', null, onder) : '');
     if (beweeg) richt();
   }
   const s = h('div.scherm', null, beeld, vel); let x0 = null, y0 = 0;
   s.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
-  s.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return; if (dx < 0) { if (stap < stappen - 1) verder(); } else terug(); }, { passive: true });
+  s.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return; if (dx < 0) { if (stap < stappen - 1 && stap !== 2) verder(); } else terug(); }, { passive: true });
   teken(false); zet(s);
 }
 function les(n) {
@@ -133,7 +135,7 @@ function opgehangen(l) {
   const v = volgende(), H = window.KORT[l.h], uit = H.w.every(x => klaar(x.n)); haalVast(v);
   const img = h('img', { src: '../img/lijst-' + l.img + '.jpg', alt: 'Schilderij bij ' + l.t + ', in een lijst' });
   zet(h('div.scherm', null, h('div.muur', null, img), h('div.vel', null, h('div.lees', null, kop(uit ? 'Hoofdstuk uit' : 'Het hangt'), week(), h('p', null, uit ? 'Je hebt ‘' + H.t + '’ helemaal gelezen.' : telling() + '.' + (v ? ' Hierna: ' + v.t + '.' : ''))),
-    h('div.onder', null, v ? h('a.knop', { href: '#les-' + v.n }, 'Nog eentje') : null, h('div.rij', null, h('a', { href: '../#les-' + l.n }, 'Hele verhaal'), h('a', { href: '#' }, 'Klaar voor vandaag'))))));
+    h('div.onder', null, v ? h('a.knop', { href: '#les-' + v.n }, 'Nog eentje') : null, h('div.rij', null, h('a', { href: '#' }, 'Klaar voor vandaag'))))));
   richt();
 }
 

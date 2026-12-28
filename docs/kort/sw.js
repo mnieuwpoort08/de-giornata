@@ -1,5 +1,5 @@
 /* Werkt ook zonder internet: de app komt eerst van het net en anders uit de voorraad, schilderijen eerst uit de voorraad. */
-const NAAM = 'giornata-kort-2', BASIS = ['./', 'kort.css', 'kort.js', 'lessen.js', 'manifest.webmanifest', 'icoon-192.png'];
+const NAAM = 'giornata-kort-3', BASIS = ['./', 'kort.css', 'kort.js', 'lessen.js', 'manifest.webmanifest', 'icoon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(NAAM).then(c => c.addAll(BASIS))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('giornata-kort-') && n !== NAAM).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
